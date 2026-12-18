@@ -58,7 +58,8 @@ typedef struct s_ray		t_ray;
 typedef enum e_wall			t_wall;
 
 /* Enums */
-enum e_map {
+enum e_map
+{
 	MAP_NORTH = 'N',
 	MAP_SOUTH = 'S',
 	MAP_EAST = 'E',
@@ -69,7 +70,8 @@ enum e_map {
 	MAP_FLOOR = '0',
 };
 
-enum e_wall {
+enum e_wall
+{
 	WALL_NULL = -1,
 	WALL_NORTH,
 	WALL_SOUTH,

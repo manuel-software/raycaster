@@ -2,37 +2,56 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
   pull_request:
-    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
+    name: Build and test
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
+      - uses: actions/checkout@v4
 
-      - name: Install X11 and MiniLibX dependencies
+      - name: Install X11, MiniLibX and headless-render dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y libx11-dev libxext-dev libbsd-dev
+          sudo apt-get install -y -qq libx11-dev libxext-dev libbsd-dev xvfb imagemagick
 
       - name: Build
         run: make
 
-      - name: Check for relink (second make should be silent)
+      - name: No relink on second make
         run: |
           OUTPUT=$(make 2>&1)
-          if echo "$OUTPUT" | grep -qE "gcc|cc "; then
-            echo "FAIL: relink detected on second make"
-            echo "$OUTPUT"
+          echo "$OUTPUT"
+          if echo "$OUTPUT" | grep -qE '\b(gcc|cc|ar)\b'; then
+            echo "::error::make relinked on a second run"
             exit 1
           fi
-          echo "OK: no relink"
 
-      - name: Clean
-        run: make fclean
+      - name: Validation tests
+        run: make test
+
+      - name: Headless render smoke test
+        run: make screenshot MAP=assets/maps/example.cub
+
+      - name: Upload screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot
+          path: docs/assets/screenshot.png
+
+  norminette:
+    name: Norminette
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install norminette
+      - run: norminette src include

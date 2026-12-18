@@ -55,3 +55,8 @@ dkms.conf
 
 # Other
 *.DS_Store
+mlx/
+obj/
+site/
+.venv/
+docs/assets/screenshot.png

@@ -15,7 +15,8 @@
 
 # include <mlx.h>
 
-enum {
+enum
+{
 	ON_KEYDOWN = 2,
 	ON_KEYUP = 3,
 	ON_MOUSEDOWN = 4,

@@ -1,174 +1,103 @@
-# cub3D
+<h1 align="center">cub3D</h1>
 
-> A 3D raycasting engine inspired by Wolfenstein 3D, built in C with MiniLibX.
+<p align="center">
+  A first-person raycasting engine written from scratch in C with MiniLibX.<br>
+  <a href="https://mlrcbsousa.github.io/cub3d/"><b>Docs site</b></a> ·
+  <a href="https://mlrcbsousa.github.io/cub3d/usage/">Usage</a> ·
+  <a href="https://mlrcbsousa.github.io/cub3d/architecture/">Architecture</a>
+</p>
 
-[![42 School](https://img.shields.io/badge/42-cub3D-blue)](https://42.fr)
-[![Language](https://img.shields.io/badge/language-C-lightgrey)](https://en.wikipedia.org/wiki/C_(programming_language))
-[![Norminette](https://img.shields.io/badge/norminette-passing-brightgreen)](https://github.com/42School/norminette)
+<p align="center">
+  <a href="https://github.com/mlrcbsousa/cub3d/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mlrcbsousa/cub3d/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/mlrcbsousa/cub3d/actions/workflows/docs.yml"><img alt="Docs" src="https://github.com/mlrcbsousa/cub3d/actions/workflows/docs.yml/badge.svg"></a>
+  <img alt="42 School" src="https://img.shields.io/badge/42-cub3D-000?logo=42">
+  <img alt="C" src="https://img.shields.io/badge/language-C-555">
+</p>
 
----
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="Walking through the example map" width="600">
+</p>
 
-## About
-
-**cub3D** is a 42 School graphics project that implements a 3D game engine using the
-[DDA raycasting algorithm](https://permadi.com/1996/05/ray-casting-tutorial-2/). The player
-moves through a 2D grid map rendered in first-person 3D perspective, with textured walls and
-configurable floor/ceiling colors.
-
-### Features
-
-- First-person 3D rendering via raycasting (no OpenGL)
-- Cardinal-direction wall textures (North, South, East, West) via XPM images
-- Configurable floor and ceiling colors (RGB)
-- Smooth player movement and rotation (keyboard)
-- Graceful window close (ESC key or red cross)
-- Map validation with clear error messages
-- Cross-platform: Linux and macOS (via MiniLibX)
-- Bundled [`libft`](libft/) — custom C standard library
-
----
-
-## Prerequisites
-
-| Dependency | Notes |
-|------------|-------|
-| `gcc` | C compiler with `-Wall -Wextra -Werror` |
-| `make` | GNU Make |
-| `MiniLibX` | Bundled for Linux; install via Homebrew on macOS |
-| **Linux only** | `libx11-dev`, `libxext-dev`, `libbsd-dev` |
-
-Install Linux X11 dependencies:
+## Quick start
 
 ```bash
-sudo apt-get install libx11-dev libxext-dev libbsd-dev
+# Linux (Debian/Ubuntu)
+sudo apt-get install -y gcc make git libx11-dev libxext-dev libbsd-dev
+git clone https://github.com/mlrcbsousa/cub3d.git && cd cub3d
+make run
 ```
 
----
-
-## Build
-
-```bash
-# Clone the repository
-git clone https://github.com/mlrcbsousa/cub3d.git
-cd cub3d
-
-# Build the binary
-make
-
-# Clean object files
-make clean
-
-# Full clean (objects + binary)
-make fclean
-
-# Rebuild from scratch
-make re
-```
-
----
-
-## Usage
-
-```bash
-./cub3D <path/to/map.cub>
-```
-
-**Example:**
-
-```bash
-./cub3D assets/maps/example.cub
-```
-
-### Controls
+That's it. `make run` fetches MiniLibX on first use, builds `./cub3D` and opens the example
+map. On macOS, install MiniLibX first (it's already on 42 machines), then `make run`.
 
 | Key | Action |
 |-----|--------|
-| `W` | Move forward |
-| `S` | Move backward |
-| `A` | Strafe left |
-| `D` | Strafe right |
-| `←` | Rotate left |
-| `→` | Rotate right |
+| `W` `A` `S` `D` | Move and strafe |
+| `←` `→` | Turn |
 | `ESC` | Quit |
 
----
+Pick another map with `make run MAP=assets/maps/obvious_walls.cub`.
 
-## Map Format (`.cub`)
+## Features
 
-A `.cub` file describes the scene. It has two sections: **elements** (top) and **map** (bottom).
+- Raycasting renderer: 1,200 rays per frame, 60° FOV, fish-eye correction
+- A different texture per wall face (N/S/E/W) and RGB floor and ceiling colors
+- Wall collision for movement
+- A strict `.cub` parser with a clear `Error` message for each bad input
+- Linux and macOS, no dependencies beyond MiniLibX and X11
 
-```
-NO ./assets/walls/wall_north.xpm
+## Make targets
+
+| Command | What it does |
+|---------|--------------|
+| `make` | Build `./cub3D` |
+| `make run [MAP=…]` | Build and play a map |
+| `make test` | Run the map validation tests (no display needed) |
+| `make screenshot` | Render a map headless to `docs/assets/screenshot.png` |
+| `make docs-serve` | Preview the docs site locally |
+| `make help` | List everything |
+
+## Map format
+
+```text
+NO ./assets/walls/wall_north.xpm     textures, one per wall face
 SO ./assets/walls/wall_south.xpm
 WE ./assets/walls/wall_west.xpm
 EA ./assets/walls/wall_east.xpm
+F 202,164,114                        floor color
+C 135,206,235                        ceiling color
 
-F 202,164,114
-C 135,206,235
-
-1111111111
-1000000001
-100N000001
-1000000001
-1111111111
+111111
+100101                               1 wall, 0 floor
+1000N1                               N/S/E/W player start and facing
+111111                               must be closed by walls
 ```
 
-| Token | Description |
-|-------|-------------|
-| `NO` | Path to north wall texture (XPM) |
-| `SO` | Path to south wall texture (XPM) |
-| `WE` | Path to west wall texture (XPM) |
-| `EA` | Path to east wall texture (XPM) |
-| `F`  | Floor color as `R,G,B` |
-| `C`  | Ceiling color as `R,G,B` |
-| `1`  | Wall |
-| `0`  | Open floor |
-| `N/S/E/W` | Player start position and facing direction |
+Full rules and every error message are in the [usage guide](docs/usage.md).
 
-**Rules:**
-- Map must be fully enclosed by walls (`1`)
-- Exactly one player start position required
-- Element lines must come before the map
+## How it works
 
----
+For each of the 1,200 screen columns, cub3D casts a ray from the player, finds the nearest
+wall by stepping across horizontal and vertical grid lines, corrects the distance for
+fish-eye, and draws a textured wall slice whose height shrinks with distance. The
+[architecture page](docs/architecture.md) walks through the flow and every source file.
 
-## Project Structure
+## Project layout
 
+```text
+src/        engine: parsing, raycasting, drawing, input
+include/    headers (cub3d.h, ft_mlx.h key codes, point/vector)
+libft/      own C standard library
+assets/     maps (.cub, incl. invalid_* test fixtures) and XPM textures
+test/       validation test runner
+scripts/    headless screenshot / GIF capture
+docs/       docs site (MkDocs Material)
 ```
-cub3d/
-├── src/             # C source files (raycasting, parsing, rendering)
-├── include/         # Header files (cub3d.h, ft_mlx.h, ft_point.h, ft_vector.h)
-├── libft/           # Bundled custom C standard library
-├── assets/
-│   ├── maps/        # Example .cub map files
-│   └── walls/       # XPM wall textures (N/S/E/W)
-└── docs/            # Architecture and usage documentation
-```
-
-See [`docs/architecture.md`](docs/architecture.md) for a detailed module breakdown.
-
----
 
 ## Resources
 
-- [Ray Casting Tutorial (Permadi)](https://permadi.com/1996/05/ray-casting-tutorial-2/)
-- [Make Your Own Raycaster — YouTube](https://www.youtube.com/watch?v=gYRrGTC7GtA)
-- [MiniLibX Documentation](https://harm-smits.github.io/42docs/libs/minilibx.html)
-- [MLX Example Reference](https://github.com/terry-yes/mlx_example)
-- [Reference implementation](https://github.com/gleal42/cub3d)
+- [Ray-Casting Tutorial (F. Permadi)](https://permadi.com/1996/05/ray-casting-tutorial-2/)
+- [Make Your Own Raycaster (3DSage)](https://www.youtube.com/watch?v=gYRrGTC7GtA)
+- [MiniLibX docs](https://harm-smits.github.io/42docs/libs/minilibx.html)
 
----
-
-## Development Workflow
-
-1. Branch off `main` using your initials: `git checkout -b ms/$FEATURE/$SUB-FEATURE`
-2. Write full, capitalized, present-tense commit messages explaining *why* the change was made
-3. Open a PR to merge back into `main`
-
-To keep your branch up to date:
-
-```bash
-git checkout main && git pull origin main
-git checkout ms/feature/sub-feature
-git merge main
-```
+Made at 42 by [msousa](https://github.com/mlrcbsousa) and [josantos](https://github.com/J0Santos).

@@ -1,156 +1,121 @@
-# cub3D — Usage Guide
+# Usage
 
-## Building
+## Install and run
+
+=== "Linux (Debian / Ubuntu)"
+
+    ```bash
+    sudo apt-get install -y gcc make git libx11-dev libxext-dev libbsd-dev
+    make run
+    ```
+
+    MiniLibX is cloned into `mlx/` (pinned commit) and built the first time you run `make`.
+
+=== "macOS"
+
+    ```bash
+    make run
+    ```
+
+    Expects MiniLibX to be installed where the linker finds `-lmlx`
+    (the 42 school machines already have it).
+
+`make run` builds `./cub3D` and opens the example map. To pick a map:
 
 ```bash
-make          # build ./cub3D
-make clean    # remove object files
-make fclean   # remove objects + binary
-make re       # fclean then rebuild
-make bonus    # alias for all (no separate bonus files)
+make run MAP=assets/maps/obvious_walls.cub
+# or, once built
+./cub3D assets/maps/cube.cub
 ```
 
-**Linux only** — install X11 dependencies first:
-
-```bash
-sudo apt-get install libx11-dev libxext-dev libbsd-dev
-```
-
----
-
-## Running
-
-```bash
-./cub3D <map.cub>
-```
-
-The only argument is a path to a valid `.cub` map file. The window opens at **1200 × 800** pixels.
-
----
+The window is **1200 × 800** with a **60°** field of view.
 
 ## Controls
 
 | Key | Action |
 |-----|--------|
-| `W` | Move forward |
-| `S` | Move backward |
-| `A` | Strafe left |
-| `D` | Strafe right |
-| `←` (left arrow) | Rotate camera left |
-| `→` (right arrow) | Rotate camera right |
-| `ESC` | Quit |
-| Window close button | Quit |
+| ++w++ / ++s++ | Move forward / backward |
+| ++a++ / ++d++ | Strafe left / right |
+| ++arrow-left++ / ++arrow-right++ | Turn left / right |
+| ++esc++ or the window close button | Quit |
 
----
+Movement checks the destination cell first, so you can't walk through walls.
 
-## Map File Format (`.cub`)
+## The `.cub` map format
 
-A `.cub` file has two ordered sections:
+A `.cub` file has two parts, in this order: **six elements**, then **the map**.
 
-1. **Element lines** — must appear before the map
-2. **Map lines** — the 2D grid
-
-### Element Lines
-
-```
-NO <path>     # north wall texture (XPM image)
-SO <path>     # south wall texture (XPM image)
-WE <path>     # west wall texture (XPM image)
-EA <path>     # east wall texture (XPM image)
-F R,G,B       # floor color
-C R,G,B       # ceiling color
-```
-
-All six elements are **required**. Order within the element section does not matter.
-Paths must be valid relative to the working directory.
-
-### Map Lines
-
-```
-1111111
-1000001
-100N001
-1000001
-1111111
-```
-
-| Character | Meaning |
-|-----------|---------|
-| `1` | Wall |
-| `0` | Open floor |
-| `N` | Player start, facing **North** |
-| `S` | Player start, facing **South** |
-| `E` | Player start, facing **East** |
-| `W` | Player start, facing **West** |
-| ` ` (space) | Outside the map (treated as void — must be bordered by walls) |
-
-**Map rules:**
-- Must be fully enclosed by `1` walls (no open edges)
-- Exactly **one** player start character (`N`, `S`, `E`, or `W`)
-- May contain spaces/tabs for irregular shapes, but all reachable floor cells must be enclosed
-
----
-
-## Example Map
-
-```
+```text title="assets/maps/cube.cub"
 NO ./assets/walls/wall_north.xpm
-SO ./assets/walls/wall_south.xpm
 WE ./assets/walls/wall_west.xpm
+SO ./assets/walls/wall_south.xpm
 EA ./assets/walls/wall_east.xpm
 
 F 202,164,114
 C 135,206,235
 
-        1111111111111111111111111
-        1000000000110000000000001
-        1011000001110000000000001
-        1001000000000000000000001
-111111111011000001110000000000001
-100000000011000001110111110111111
-11110111111111011100000010001
-11110111111111011101010010001
-11000000110101011100000000001
-10000000000000001100000010001
-10000000000000000001010010001
-11000001110101011111011110N0111
-11110111 1110101 101111010001
-11111111 1111111 111111111111
+1111111111111111111111111
+1000000000110000000000001
+1011000001110000000N00001
+1001000000000000000000001
+1111111111111111111111111
 ```
 
-Run it with:
+### Elements
 
-```bash
-./cub3D assets/maps/example.cub
-```
+| Id | Value | Meaning |
+|----|-------|---------|
+| `NO` | path to `.xpm` | Texture of walls facing north |
+| `SO` | path to `.xpm` | Texture of walls facing south |
+| `WE` | path to `.xpm` | Texture of walls facing west |
+| `EA` | path to `.xpm` | Texture of walls facing east |
+| `F`  | `R,G,B` (0–255) | Floor color |
+| `C`  | `R,G,B` (0–255) | Ceiling color |
 
----
+All six are required, each exactly once, in any order. Blank lines between them are fine.
+Texture paths are relative to the directory you run `cub3D` from (the repo root).
 
-## Error Handling
+### Map
 
-cub3D prints a descriptive error and exits with status `1` on:
+| Char | Meaning |
+|------|---------|
+| `1` | Wall |
+| `0` | Empty floor |
+| `N` `S` `E` `W` | Player start, facing that direction |
+| space / tab | Void (outside the map) |
 
-| Condition | Message |
-|-----------|---------|
-| Wrong number of arguments | Usage hint |
-| File not found or unreadable | `Error\n<description>` |
-| Missing element (NO/SO/WE/EA/F/C) | `Error\n<description>` |
-| Invalid color value | `Error\n<description>` |
-| Map not enclosed by walls | `Error\n<description>` |
-| Multiple or no player start | `Error\n<description>` |
+Rules:
 
----
+- Exactly **one** player start.
+- The map must be **closed**: no floor cell may touch the void or the edge of the file.
+- Rows can have different lengths, so irregular shapes work.
 
-## Norminette / Style
+!!! tip "Try the bundled maps"
+    `assets/maps/` has three playable maps (`example`, `cube`, `obvious_walls`) and one
+    broken map per validation rule (`invalid_*.cub`), which double as test fixtures.
 
-Run norminette across all C and header files:
+## Errors
 
-```bash
-make style
-```
+On bad input cub3D prints `Error`, then a reason on the next line, to stderr and exits
+before opening a window.
 
-Check for leftover TODO comments:
+| Input | Message | Exit code |
+|-------|---------|-----------|
+| No map, or more than one argument | `wrong number of arguments` + usage | 0 |
+| File doesn't exist | `<path>: No such file or directory` + usage | 0 |
+| Not a `.cub` file | `<path>: file argument must be in *.cub format` + usage | 0 |
+| Empty file, or elements missing | `Invalid cubfile` | 1 |
+| Unknown element id | `invalid game element` | 1 |
+| Texture line without exactly one path | `Wall element must have 2 parts` | 1 |
+| Same texture id twice | `Multiple same wall elements` | 1 |
+| Texture not `.xpm` / not readable | `Wall file must be .xpm` / `invalid .xpm file` | 1 |
+| Color line without exactly one value | `Color element must have 2 parts` | 1 |
+| Same color id twice | `Multiple same color elements` | 1 |
+| Color not three values in 0–255 | `Invalid RGB code` | 1 |
+| No player | `map missing one player` | 1 |
+| Two or more players | `Multiple players are not allowed` | 1 |
+| Map open to the void | `Map not closed` | 1 |
 
-```bash
-make check
-```
+!!! note
+    Argument errors currently exit with status `0`. The `Error` line is still printed, and
+    `make test` checks for it.

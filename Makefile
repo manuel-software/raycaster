@@ -11,7 +11,7 @@
 # **************************************************************************** #
 
 CFLAGS	= -Wall -Wextra -Werror -O3
-LINKS		= -lmlx -lm -Llibft -lft
+LINKS		= -lm -Llibft -lft
 CC			= gcc
 RM			= rm -f
 INC			= -Iinclude -Ilibft/include
@@ -25,43 +25,81 @@ SRC			= src/main.c src/draw.c src/hooks.c src/helpers.c src/test.c \
 					src/draw_1.c
 
 NAME		= cub3D
+MAP			?= assets/maps/example.cub
+
+# MiniLibX for Linux is fetched on the first build, at a pinned commit, so a
+# fresh clone builds with a single `make`.
+MLX_DIR	= mlx
+MLX_REPO	= https://github.com/42Paris/minilibx-linux.git
+MLX_REF	= f07d00f07c5c652223f505b526f84dab73cf2598
 
 ifeq (${UNAME}, Linux)
-LINKS 	+= -lbsd -lXext -lX11
+MLX_LIB	= ${MLX_DIR}/libmlx.a
+INC			+= -I${MLX_DIR}
+LINKS 	+= -L${MLX_DIR} -lmlx -lbsd -lXext -lX11
 endif
 
 ifeq (${UNAME}, Darwin)
-LINKS 	+= -framework OpenGL -framework AppKit
+LINKS 	+= -lmlx -framework OpenGL -framework AppKit
 CFLAGS 	+= -DOS_MAC
 endif
 
-${NAME}:	${OBJ}
+${NAME}:	${OBJ} ${MLX_LIB}
 					${MAKE} -C libft
 					${CC} ${CFLAGS} ${OBJ} ${LINKS} -o $@
 
-obj/%.o:%.c
+obj/%.o:%.c | ${MLX_LIB}
 					@mkdir -p $(dir $@)
 					${CC} ${CFLAGS} ${INC} -c $< -o $@
+
+${MLX_DIR}:
+					git clone --quiet ${MLX_REPO} ${MLX_DIR}
+					git -C ${MLX_DIR} checkout --quiet ${MLX_REF}
+
+${MLX_DIR}/libmlx.a: | ${MLX_DIR}
+					${MAKE} -C ${MLX_DIR} > /dev/null 2>&1 || ${MAKE} -C ${MLX_DIR}
 
 all:			${NAME}
 
 bonus:		all
 
+help:
+					@echo "make             build ./${NAME} (fetches MiniLibX on Linux)"
+					@echo "make run         build and play MAP (default: ${MAP})"
+					@echo "make test        run the map validation tests (no display needed)"
+					@echo "make screenshot  render MAP headless to docs/assets/screenshot.png"
+					@echo "make docs        build the docs site into site/ (needs mkdocs-material)"
+					@echo "make docs-serve  preview the docs site at http://127.0.0.1:8000"
+					@echo "make clean | fclean | re"
+
+run:			${NAME}
+					./${NAME} ${MAP}
+
 style:
-					-norminette $$( find . -type f \( -name "*.c" -or -name "*.h" \) )
+					-norminette $$( find src include libft -type f \( -name "*.c" -or -name "*.h" \) )
 
 test:			${NAME}
-					./test main.sh
+					./test/main.sh ./${NAME}
+
+screenshot:	${NAME}
+					./scripts/screenshot.sh ./${NAME} ${MAP} docs/assets/screenshot.png
+
+docs:
+					mkdocs build --strict
+
+docs-serve:
+					mkdocs serve
 
 check:
 					-cat ./src/* | grep TODO
 
 clean:
 					${MAKE} clean -C libft
-					${RM} -rf obj
+					${RM} -r obj
 
 fclean:		clean
 					${RM} ${NAME}
+					${RM} -r ${MLX_DIR} site
 
 re: 			fclean all
 
@@ -70,4 +108,5 @@ debug:		CFLAGS += -g -fsanitize=address
 debug:		clean
 debug:		all
 
-.PHONY : 	all clean fclean re bonus
+.PHONY : 	all clean fclean re bonus help run style test screenshot docs \
+					docs-serve check debug
