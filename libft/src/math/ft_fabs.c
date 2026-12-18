@@ -1,24 +1,20 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_lstfind.c                                       :+:      :+:    :+:   */
+/*   ft_fabs.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: msousa <msousa@student.42.fr>              +#+  +:+       +#+        */
+/*   By: msousa <mlrcbsousa@gmail.com>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2022/01/07 14:23:06 by msousa            #+#    #+#             */
-/*   Updated: 2022/01/07 14:24:03 by msousa           ###   ########.fr       */
+/*   Created: 2021/11/08 15:51:20 by msousa            #+#    #+#             */
+/*   Updated: 2021/11/08 16:19:55 by msousa           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 
-t_list	*ft_lstfind(t_list *list, void *data, int (*cmp)())
+double	ft_fabs(double n)
 {
-	while (list)
-	{
-		if (cmp(list->content, data))
-			break ;
-		list = list->next;
-	}
-	return (list);
+	if (n == 0)
+		return (0);
+	return ((double)ft_ternary(n < 0, -1, 1) * n);
 }

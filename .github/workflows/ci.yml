@@ -21,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: libft matches libft.lock
+        run: sh libft/sync.sh --check
+
       - name: Build
         run: make MLX_DIR=$MLX_DIR
 
@@ -43,7 +46,7 @@ jobs:
         run: make test-bonus MLX_DIR=$MLX_DIR
 
       - name: Norminette
-        run: norminette src include
+        run: norminette src include libft/src libft/include
 
       - name: Render screenshot and demo GIF
         run: make screenshots MLX_DIR=$MLX_DIR

@@ -91,7 +91,7 @@ fish-eye, and draws a textured wall slice whose height shrinks with distance. Th
 ```text
 src/        engine: parsing, raycasting, drawing, input
 include/    headers (cub3d.h, ft_mlx.h key codes, point/vector)
-libft/      own C standard library
+libft/      shared C library (mlrcbsousa/libft), pinned in libft.lock
 assets/     maps (.cub, incl. invalid_* test fixtures) and XPM textures
 test/       validation test runner
 scripts/    headless screenshots + demo GIF (mlx-shot)

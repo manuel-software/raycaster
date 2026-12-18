@@ -1,18 +1,18 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_abs.c                                           :+:      :+:    :+:   */
+/*   ft_streq.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: msousa <mlrcbsousa@gmail.com>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2021/04/23 00:30:00 by msousa            #+#    #+#             */
-/*   Updated: 2022/05/09 13:16:24 by msousa           ###   ########.fr       */
+/*   Created: 2021/11/08 13:51:42 by msousa            #+#    #+#             */
+/*   Updated: 2022/05/07 15:35:38 by msousa           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 
-int	ft_abs(int n)
+t_bool	ft_streq(char const *s1, char const *s2)
 {
-	return (ft_ternary(n < 0, -n, n));
+	return (!!s1 && !!s2 && ft_ternary(ft_strcmp(s1, s2), FALSE, TRUE));
 }
