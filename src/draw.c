@@ -28,6 +28,8 @@ int	create_trgb(int t, int r, int g, int b)
 void	draw(t_app *self)
 {
 	raycast(self);
+	if (BONUS)
+		bonus_frame(self);
 	mlx_put_image_to_window(self->mlx, self->mlx_window, self->img->img, 0, 0);
 }
 
@@ -49,11 +51,14 @@ int	get_wall_color(t_app *self, t_ray ray, int j)
 	delta = point(cos(ray.angle), sin(ray.angle));
 	delta = point_multiply(ray.length, delta);
 	delta = point_add(self->player->p, delta);
-	if (ray.wall == WALL_EAST || ray.wall == WALL_WEST)
+	if (ray.wall == WALL_EAST || ray.wall == WALL_WEST
+		|| ray.wall == WALL_DOOR_SIDE)
 		x = (int)(floor(delta.y + 1)) % SIZE;
 	else
 		x = (int)(floor(delta.x + 1)) % SIZE;
 	offset = (int)(HEIGHT2 - (ray.height / 2));
 	y = (((j - offset) * SIZE) / ray.height);
+	if (ray.wall >= WALL_DOOR)
+		return (get_texture_color(self->door, x, y));
 	return (get_texture_color(settings->walls[ray.wall], x, y));
 }

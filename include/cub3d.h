@@ -26,7 +26,14 @@
 /* Constants */
 # define SPACE ' '
 # define COMMA ','
-# define ELEMENTS_MAP " \t01NSWE"
+# ifndef BONUS
+#  define BONUS 0
+# endif
+# if BONUS
+#  define ELEMENTS_MAP " \t01NSWED2"
+# else
+#  define ELEMENTS_MAP " \t01NSWE"
+# endif
 # define ELEMENTS_PLAYER "NSEW"
 # define ELEMENT_NORTH "NO"
 # define ELEMENT_SOUTH "SO"
@@ -46,6 +53,13 @@
 # define PI 3.14159265359
 # define DR 0.00087266666
 # define BIG_LENGTH 1000000
+# define SPRITE_FRAMES 4
+# define MAX_SPRITES 64
+# define MINI_TILE 10
+# define MINI_RADIUS 9
+# define MOUSE_SPEED 0.004
+# define MARGIN 12
+# define KEY_COLOR 0xFF00FF
 
 /* Types */
 typedef struct s_app		t_app;
@@ -68,6 +82,9 @@ enum e_map
 	MAP_SPACE = ' ',
 	MAP_TAB = '\t',
 	MAP_FLOOR = '0',
+	MAP_DOOR = 'D',
+	MAP_DOOR_OPEN = 'O',
+	MAP_SPRITE = '2',
 };
 
 enum e_wall
@@ -77,6 +94,8 @@ enum e_wall
 	WALL_SOUTH,
 	WALL_EAST,
 	WALL_WEST,
+	WALL_DOOR,
+	WALL_DOOR_SIDE,
 };
 
 /* Structs */
@@ -88,6 +107,14 @@ struct	s_app
 	t_parser	*parser;
 	t_settings	*settings;
 	t_player	*player;
+	double		zbuf[WIDTH];
+	t_image		*door;
+	t_image		*sprite[SPRITE_FRAMES];
+	t_point		sprites[MAX_SPRITES];
+	int			n_sprites;
+	int			frame;
+	int			tick;
+	int			mouse_x;
 };
 
 // Following the single responsibility principle SRP
@@ -212,6 +239,23 @@ int			close_app(t_app *self);
 void		set_image(t_app *self);
 void		walls_create(t_app *self);
 void		my_mlx_pixel_put(t_image *data, int x, int y, int color);
+
+/* bonus */
+void		bonus_init(t_app *self);
+void		bonus_destroy(t_app *self);
+void		bonus_frame(t_app *self);
+int			mouse_hook(int x, int y, t_app *self);
+int			bonus_loop(t_app *self);
+void		door_toggle(t_app *self);
+t_bool		is_blocking(char c);
+t_wall		ray_hit_wall(t_app *self, t_ray ray, t_wall wall);
+void		player_try_move(t_app *self, t_point delta);
+void		minimap_draw(t_app *self);
+void		sprites_collect(t_app *self);
+void		sprites_draw(t_app *self);
+void		sprite_columns(t_app *self, t_point screen, double perp, int size);
+t_image		*texture_create(t_app *self, char *path);
+t_image		*wall_create(t_app *self, char *path);
 
 /* raycast */
 void		raycast(t_app *self);

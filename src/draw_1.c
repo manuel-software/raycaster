@@ -39,6 +39,7 @@ void	draw_line(t_app *self, int i, t_ray ray)
 	int		wall_height;
 
 	length = fish_bowl(ray.length, self->player->angle - ray.angle);
+	self->zbuf[i] = length;
 	ray.height = (int)((SIZE * HEIGHT) / length);
 	wall_height = ray.height;
 	if (ray.height > HEIGHT)

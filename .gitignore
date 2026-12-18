@@ -60,3 +60,5 @@ obj/
 site/
 .venv/
 .serve/
+cub3D_bonus
+obj_bonus/

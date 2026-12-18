@@ -41,6 +41,7 @@ enum
 #  define KEY_D 	2
 #  define KEY_SPACE 49
 #  define KEY_ENTER 36
+#  define KEY_E 	14
 #  define KEY_ESC 	53
 # else
 #  define KEY_UP	65362
@@ -52,6 +53,8 @@ enum
 #  define KEY_A 	97
 #  define KEY_S 	115
 #  define KEY_D 	100
+#  define KEY_E 	101
+#  define KEY_SPACE	32
 # endif
 
 struct s_image

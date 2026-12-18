@@ -36,6 +36,12 @@ jobs:
       - name: Validation tests
         run: make test MLX_DIR=$MLX_DIR
 
+      - name: Build bonus
+        run: make bonus MLX_DIR=$MLX_DIR
+
+      - name: Bonus tests
+        run: make test-bonus MLX_DIR=$MLX_DIR
+
       - name: Norminette
         run: norminette src include
 

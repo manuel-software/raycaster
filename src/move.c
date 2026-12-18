@@ -31,8 +31,7 @@ static void	move_up(t_app *self)
 	delta = point(cos(player->angle), sin(player->angle));
 	delta = point_multiply(MOVE, delta);
 	delta = point_add(player->p, delta);
-	if (is_element_bounded_and_not_wall(self->settings, delta))
-		player->p = delta;
+	player_try_move(self, delta);
 }
 
 static void	move_down(t_app *self)
@@ -44,8 +43,7 @@ static void	move_down(t_app *self)
 	delta = point(cos(player->angle), sin(player->angle));
 	delta = point_multiply(-MOVE, delta);
 	delta = point_add(player->p, delta);
-	if (is_element_bounded_and_not_wall(self->settings, delta))
-		player->p = delta;
+	player_try_move(self, delta);
 }
 
 static void	move_left(t_app *self)
@@ -59,8 +57,7 @@ static void	move_left(t_app *self)
 	delta = point(cos(angle), sin(angle));
 	delta = point_multiply(MOVE, delta);
 	delta = point_add(player->p, delta);
-	if (is_element_bounded_and_not_wall(self->settings, delta))
-		player->p = delta;
+	player_try_move(self, delta);
 }
 
 static void	move_right(t_app *self)
@@ -74,8 +71,7 @@ static void	move_right(t_app *self)
 	delta = point(cos(angle), sin(angle));
 	delta = point_multiply(MOVE, delta);
 	delta = point_add(player->p, delta);
-	if (is_element_bounded_and_not_wall(self->settings, delta))
-		player->p = delta;
+	player_try_move(self, delta);
 }
 
 void	move(int key, t_app *self)

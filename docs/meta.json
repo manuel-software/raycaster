@@ -1,4 +1,11 @@
 {
   "title": "cub3D",
-  "pages": ["index", "usage", "architecture", "web", "development"]
+  "pages": [
+    "index",
+    "usage",
+    "bonus",
+    "architecture",
+    "web",
+    "development"
+  ]
 }
