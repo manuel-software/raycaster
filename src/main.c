@@ -22,10 +22,11 @@ int	main(int argc, char *argv[])
 	settings_init(&self);
 	player_init(&self);
 	self.mlx = mlx_init();
-	self.mlx_window = mlx_new_window(self.mlx,
-			WIDTH,
-			HEIGHT,
-			"cub3d!");
+	if (!self.mlx)
+		settings_exit(&self, "cannot open display (is DISPLAY set?)");
+	self.mlx_window = mlx_new_window(self.mlx, WIDTH, HEIGHT, "cub3D");
+	if (!self.mlx_window)
+		settings_exit(&self, "cannot create window");
 	set_image(&self);
 	walls_create(&self);
 	mlx_hook(self.mlx_window, ON_KEYDOWN, 1, key_hook, &self);

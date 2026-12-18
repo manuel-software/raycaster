@@ -11,13 +11,15 @@ fail=0
 
 expect_error() {
 	local name="$1"; shift
-	local out
+	local out code
 	out=$(timeout 5 "$BIN" "$@" 2>&1 < /dev/null)
-	if printf '%s' "$out" | head -n1 | grep -q '^Error$'; then
+	code=$?
+	if [ "$code" -ne 0 ] && [ "$code" -lt 124 ] \
+		&& printf '%s' "$out" | head -n1 | grep -q '^Error$'; then
 		printf '  \033[32mPASS\033[0m %-32s %s\n' "$name" "$(printf '%s' "$out" | sed -n 2p)"
 		pass=$((pass + 1))
 	else
-		printf '  \033[31mFAIL\033[0m %-32s expected "Error", got: %s\n' "$name" "$out"
+		printf '  \033[31mFAIL\033[0m %-32s expected "Error" and exit 1, got exit %s: %s\n' "$name" "$code" "$out"
 		fail=$((fail + 1))
 	fi
 }
@@ -27,6 +29,27 @@ expect_error "no arguments"
 expect_error "too many arguments" a.cub b.cub
 expect_error "missing file" assets/maps/does_not_exist.cub
 expect_error "wrong extension" Makefile
+
+echo "Usage message"
+usage=$("$BIN" 2>&1 < /dev/null)
+if printf '%s' "$usage" | grep -q 'Usage: ./cub3D <map>'; then
+	printf '  \033[32mPASS\033[0m %-32s\n' "names the cub3D binary"
+	pass=$((pass + 1))
+else
+	printf '  \033[31mFAIL\033[0m %-32s got: %s\n' "names the cub3D binary" "$usage"
+	fail=$((fail + 1))
+fi
+
+echo "No display"
+out=$(env -u DISPLAY timeout 5 "$BIN" assets/maps/example.cub 2>&1 < /dev/null)
+code=$?
+if [ "$code" -eq 1 ] && printf '%s' "$out" | grep -q 'cannot open display'; then
+	printf '  \033[32mPASS\033[0m %-32s %s\n' "fails cleanly" "$(printf '%s' "$out" | sed -n 2p)"
+	pass=$((pass + 1))
+else
+	printf '  \033[31mFAIL\033[0m %-32s expected exit 1, got exit %s: %s\n' "fails cleanly" "$code" "$out"
+	fail=$((fail + 1))
+fi
 
 echo "Invalid maps"
 for map in assets/maps/invalid_*.cub; do
