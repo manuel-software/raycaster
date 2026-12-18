@@ -93,7 +93,8 @@ libft/      own C standard library
 assets/     maps (.cub, incl. invalid_* test fixtures) and XPM textures
 test/       validation test runner
 scripts/    headless screenshots + demo GIF (mlx-shot)
-docs/       docs site (MkDocs Material)
+docs/       docs pages (.mdx) and images
+website/    docs site (Fumadocs, manuel.software design system)
 ```
 
 ## Resources

@@ -1,0 +1,74 @@
+---
+title: A raycaster from scratch
+description: A first-person raycasting engine written from scratch in C with MiniLibX.
+---
+
+<Hero
+  label="cub3d"
+  title={<>A 3D maze<br />from 1,200 rays.</>}
+  lead="A first-person raycasting engine written from scratch in C, in the style of early-90s shooters. No OpenGL and no game engine: every pixel of every frame comes from casting one ray per screen column through a 2D grid."
+  image="assets/demo.gif"
+  imageAlt="Walking through the example map"
+  demo="demo/"
+  github="https://github.com/mlrcbsousa/cub3d"
+/>
+
+<Spec items={[["language", "C"], ["graphics", "MiniLibX (X11)"], ["window", "1200 × 800, 60° FOV"], ["school", "42 Lisboa"], ["browser port", "TypeScript"]]} />
+
+## Quick start
+
+<Tabs items={["Docker", "Linux", "macOS"]}>
+<Tab value="Docker">
+
+```bash
+git clone https://github.com/mlrcbsousa/cub3d.git && cd cub3d
+make docker        # build and run the tests in the MiniLibX image
+make docker-shots  # render docs/assets/screenshot.png and demo.gif headless
+```
+
+</Tab>
+<Tab value="Linux">
+
+```bash
+sudo apt-get install -y gcc make git libx11-dev libxext-dev libbsd-dev
+git clone https://github.com/mlrcbsousa/cub3d.git && cd cub3d
+make run
+```
+
+</Tab>
+<Tab value="macOS">
+
+```bash
+# MiniLibX must be installed (e.g. the 42 school version in /usr/local/lib)
+git clone https://github.com/mlrcbsousa/cub3d.git && cd cub3d
+make run
+```
+
+</Tab>
+</Tabs>
+
+`make run` downloads MiniLibX on first use (Linux), builds `./cub3D` and opens
+`assets/maps/example.cub`. Play another map with `make run MAP=assets/maps/cube.cub`.
+
+Move with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, turn with <kbd>←</kbd> <kbd>→</kbd>, quit with <kbd>Esc</kbd>.
+
+## What's inside
+
+<Cards>
+  <Card title="Raycasting renderer" href="./architecture">
+    One ray per screen column, grid-line hits, fish-eye correction and a texture per wall face.
+  </Card>
+  <Card title="Strict .cub parser" href="./usage">
+    Six scene elements and a map closed by walls. Bad input exits with a clear Error.
+  </Card>
+  <Card title="Browser port" href="./web">
+    The same raycaster in TypeScript, with the original maps and textures. Walk it in your browser.
+  </Card>
+  <Card title="One-command workflow" href="./development">
+    make run, make test, make docker, make docs. CI builds, tests and renders every push.
+  </Card>
+</Cards>
+
+![Per-direction wall textures](assets/textures.png)
+
+*Each wall face (north, south, east, west) gets its own texture: `assets/maps/obvious_walls.cub`.*
