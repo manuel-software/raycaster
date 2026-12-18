@@ -1,27 +1,22 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_strtrim.c                                       :+:      :+:    :+:   */
+/*   ft_lstdelone.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: msousa <mlrcbsousa@gmail.com>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2021/04/12 23:13:21 by msousa            #+#    #+#             */
-/*   Updated: 2021/04/12 23:13:26 by msousa           ###   ########.fr       */
+/*   Created: 2021/04/12 22:53:08 by msousa            #+#    #+#             */
+/*   Updated: 2021/04/12 22:53:14 by msousa           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 
-char	*ft_strtrim(char const *s1, char const *set)
+void	ft_lstdelone(t_list *lst, void (*del)(void *))
 {
-	size_t	length;
-
-	if (!s1 || !set)
-		return (NULL);
-	while (*s1 && ft_strchr(set, *s1))
-		s1++;
-	length = ft_strlen(s1);
-	while (ft_strrchr(set, *(s1 + length - 1)))
-		length--;
-	return (ft_substr(s1, 0, length));
+	if (lst && del)
+	{
+		del(lst->content);
+		free(lst);
+	}
 }
