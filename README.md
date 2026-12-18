@@ -11,7 +11,6 @@
 <p align="center">
   <a href="https://github.com/mlrcbsousa/cub3d/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mlrcbsousa/cub3d/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/mlrcbsousa/cub3d/actions/workflows/pages.yml"><img alt="Docs" src="https://github.com/mlrcbsousa/cub3d/actions/workflows/pages.yml/badge.svg"></a>
-  <img alt="42 School" src="https://img.shields.io/badge/42-cub3D-000?logo=42">
   <img alt="C" src="https://img.shields.io/badge/language-C-555">
 </p>
 
@@ -29,7 +28,7 @@ make run
 ```
 
 That's it. `make run` fetches MiniLibX on first use, builds `./cub3D` and opens the example
-map. On macOS, install MiniLibX first (it's already on 42 machines), then `make run`.
+map. On macOS, install MiniLibX first, then `make run`.
 
 | Key | Action |
 |-----|--------|
@@ -103,4 +102,4 @@ website/    docs site (Fumadocs, manuel.software design system)
 - [Make Your Own Raycaster (3DSage)](https://www.youtube.com/watch?v=gYRrGTC7GtA)
 - [MiniLibX docs](https://harm-smits.github.io/42docs/libs/minilibx.html)
 
-Made at 42 by [msousa](https://github.com/mlrcbsousa) and [josantos](https://github.com/J0Santos).
+A personal learning project by [msousa](https://github.com/mlrcbsousa) and [josantos](https://github.com/J0Santos).
