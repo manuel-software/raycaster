@@ -87,7 +87,7 @@ test.describe("browser demo", () => {
   test("snapshot saves a 4K PNG and opens the share sheet @mobile", async ({ page }) => {
     await page.getByRole("button", { name: "Snapshot" }).click();
     const sheet = page.getByTestId("capture-sheet");
-    await expect(sheet.locator("img")).toBeVisible();
+    await expect(sheet.locator("img")).toBeVisible({ timeout: 20_000 }); // 4K PNG encode is slow on CI runners
     const size = await sheet.locator("img").evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight]);
     expect(size).toEqual([3840, 2560]);
     const download = page.waitForEvent("download");
