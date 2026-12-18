@@ -3,7 +3,7 @@
     "out": "../docs/assets/og.jpg",
     "path": "cub3d",
     "title": ["A 3D maze", "from 1,200 rays."],
-    "meta": "C · MiniLibX · raycasting · 42 Lisboa",
+    "meta": "C · MiniLibX · raycasting",
     "image": "../docs/assets/screenshot.png",
     "position": "60% center"
   },
