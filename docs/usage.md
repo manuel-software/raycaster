@@ -101,9 +101,9 @@ before opening a window.
 
 | Input | Message | Exit code |
 |-------|---------|-----------|
-| No map, or more than one argument | `wrong number of arguments` + usage | 0 |
-| File doesn't exist | `<path>: No such file or directory` + usage | 0 |
-| Not a `.cub` file | `<path>: file argument must be in *.cub format` + usage | 0 |
+| No map, or more than one argument | `wrong number of arguments` + usage | 1 |
+| File doesn't exist | `<path>: No such file or directory` + usage | 1 |
+| Not a `.cub` file | `<path>: file argument must be in *.cub format` + usage | 1 |
 | Empty file, or elements missing | `Invalid cubfile` | 1 |
 | Unknown element id | `invalid game element` | 1 |
 | Texture line without exactly one path | `Wall element must have 2 parts` | 1 |
@@ -115,7 +115,6 @@ before opening a window.
 | No player | `map missing one player` | 1 |
 | Two or more players | `Multiple players are not allowed` | 1 |
 | Map open to the void | `Map not closed` | 1 |
+| No X display (`DISPLAY` unset) | `cannot open display (is DISPLAY set?)` | 1 |
 
-!!! note
-    Argument errors currently exit with status `0`. The `Error` line is still printed, and
-    `make test` checks for it.
+`make test` checks both the message and the non-zero exit code for every row.
