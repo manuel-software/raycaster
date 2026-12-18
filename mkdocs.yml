@@ -9,6 +9,7 @@ nav:
   - Home: index.md
   - Usage: usage.md
   - Architecture: architecture.md
+  - Browser demo: web.md
   - Development: development.md
 
 theme:
@@ -61,3 +62,7 @@ markdown_extensions:
 
 exclude_docs: |
   requirements.txt
+
+validation:
+  links:
+    unrecognized_links: ignore

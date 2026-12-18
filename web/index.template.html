@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cub3D in the browser</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%232f7de1%22/%3E%3Cpath d=%22M3 4l4 2v4l-4 2zM13 4l-4 2v4l4 2z%22 fill=%22%23e8e0d0%22/%3E%3C/svg%3E">
+<meta name="version" content="__VERSION__" data-sha="__SHA__">
+<meta name="description" content="A first-person raycaster ported from C to TypeScript. Walk through the cub3D maps with the original textures.">
+<meta name="claude:search" content="A first-person raycasting maze you can walk through in the browser, a TypeScript port of a C engine. Textured walls, sky-blue ceiling, sandy floor, a minimap in the corner and a small floating toolbar to switch maps, save a PNG or record a video.">
+<style>
+  :root { color-scheme: dark; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  html, body { margin: 0; height: 100%; background: #0b0a10; overflow: hidden; }
+  canvas { outline: none; display: block; width: 100vw; height: 100vh; object-fit: contain; touch-action: none; cursor: crosshair; }
+  #hud { position: fixed; left: 12px; top: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; pointer-events: none; }
+  #hud > * { pointer-events: auto; }
+  .bar { display: flex; gap: 2px; background: rgba(16,14,28,.72); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 3px; }
+  button { font: inherit; color: #ddd; background: transparent; border: 0; border-radius: 7px; padding: 6px 11px; cursor: pointer; }
+  button:hover { background: rgba(255,255,255,.08); }
+  button[aria-pressed="true"] { background: #2f7de1; color: #fff; }
+  button[data-rec][aria-pressed="true"] { background: #d12a4a; }
+  .info { color: #cfe1ff; background: rgba(16,14,28,.72); backdrop-filter: blur(8px); border-radius: 10px; padding: 7px 11px; font-variant-numeric: tabular-nums; white-space: pre; }
+  details { position: fixed; right: 12px; bottom: 12px; color: #ddd; background: rgba(16,14,28,.82); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 8px 12px; max-width: 320px; }
+  summary { cursor: pointer; }
+  kbd { font: 12px ui-monospace, monospace; background: rgba(255,255,255,.1); border-radius: 4px; padding: 1px 5px; }
+  .ver { margin: 8px 0 0; opacity: .7; font-size: 12px; } .ver a { color: #cfe1ff; }
+  ul { padding-left: 18px; margin: 8px 0 2px; }
+  #error { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); white-space: pre-wrap; font: 13px ui-monospace, monospace; color: #ffd6dc; background: rgba(80,10,24,.9); border: 1px solid #d12a4a; border-radius: 10px; padding: 10px 14px; max-width: min(560px, calc(100vw - 24px)); }
+  #error[hidden], #capture[hidden] { display: none; }
+  #capture { position: fixed; left: 12px; bottom: 12px; display: grid; gap: 8px; justify-items: start; background: rgba(16,14,28,.92); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 10px; max-width: min(360px, calc(100vw - 24px)); color: #ddd; }
+  #capture img, #capture video { width: 100%; border-radius: 6px; }
+  #capture a { color: #cfe1ff; }
+  #capture p { margin: 0; }
+</style>
+</head>
+<body>
+<canvas aria-label="cub3D first-person view" tabindex="0"></canvas>
+<div id="hud">
+  <div class="bar" role="group" aria-label="Map" data-maps></div>
+  <div class="bar" role="group" aria-label="View">
+    <button data-minimap title="Minimap (m)">Minimap</button><button data-shade title="Distance shading (f)">Shading</button><button data-reset title="Back to the start (r)">Reset</button>
+  </div>
+  <div class="bar" role="group" aria-label="Capture">
+    <button data-snap title="Save PNG (p)">Snapshot</button><button data-rec title="Record video (v)">Record</button>
+  </div>
+  <span class="info" data-info></span>
+</div>
+<div id="error" role="alert" hidden></div>
+<details>
+  <summary>Controls</summary>
+  <ul>
+    <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk and strafe, <kbd>Shift</kbd> run</li>
+    <li><kbd>←</kbd><kbd>→</kbd> turn (as in the C version), or click and move the mouse</li>
+    <li>On touch screens, drag sideways to turn and up or down to walk</li>
+    <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pick a map, <kbd>r</kbd> back to the start</li>
+    <li><kbd>m</kbd> minimap, <kbd>f</kbd> distance shading</li>
+    <li><kbd>p</kbd> save PNG, <kbd>v</kbd> start/stop video</li>
+  </ul>
+  Drop your own <code>.cub</code> map (and its <code>.xpm</code> textures) on the page to play it. Invalid maps show the same kind of error as the C binary.
+  <p class="ver">Build <code data-version>__VERSION__</code> · <a href="../">docs</a> · <a href="https://github.com/mlrcbsousa/cub3d">source</a></p>
+</details>
+<div id="capture" hidden></div>
+<script>/*BUNDLE*/</script>
+</body>
+</html>

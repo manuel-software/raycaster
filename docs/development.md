@@ -58,12 +58,23 @@ pip install -r docs/requirements.txt
 make docs-serve   # http://127.0.0.1:8000, reloads on save
 ```
 
+## Browser demo and end-to-end tests
+
+The demo lives in `web/` (TypeScript, Node 22). See [Browser demo](web.md).
+
+```bash
+make docs   # builds web/ and copies it to site/demo/
+make e2e    # Playwright: docs pages and demo, against site/ on :8000
+```
+
+To test the live site instead: `cd web && SITE_URL=https://mlrcbsousa.github.io/cub3d/ npx playwright test`.
+
 ## CI
 
 | Workflow | Runs on | Steps |
 |----------|---------|-------|
 | `ci.yml` | every push and PR | build, no-relink check, `make test`, headless render smoke test, norminette |
-| `docs.yml` | every push and PR touching docs | `mkdocs build --strict`; deploys to GitHub Pages from `main` |
+| `pages.yml` | every push to `main` and every PR | `make docs` (MkDocs + browser demo), Playwright on the built site; on `main`: deploy to Pages, then Playwright on the live site with a version check |
 
 ## Git workflow
 

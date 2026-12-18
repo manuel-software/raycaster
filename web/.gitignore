@@ -1,0 +1,5 @@
+node_modules/
+dist/
+src/assets.gen.ts
+test-results/
+playwright-report/
