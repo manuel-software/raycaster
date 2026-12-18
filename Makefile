@@ -30,10 +30,13 @@ NAME		= cub3D
 MAP			?= assets/maps/example.cub
 
 # MiniLibX for Linux is fetched on the first build, at a pinned commit, so a
-# fresh clone builds with a single `make`.
-MLX_DIR	= mlx
+# fresh clone builds with a single `make`. Point MLX_DIR at a prebuilt copy to
+# skip the fetch, e.g. `make MLX_DIR=/opt/minilibx-linux` in the
+# ghcr.io/mlrcbsousa/minilibx image.
+MLX_DIR	?= mlx
 MLX_REPO	= https://github.com/42Paris/minilibx-linux.git
 MLX_REF	= f07d00f07c5c652223f505b526f84dab73cf2598
+IMAGE		= ghcr.io/mlrcbsousa/minilibx:latest
 
 ifeq (${UNAME}, Linux)
 MLX_LIB	= ${MLX_DIR}/libmlx.a
@@ -69,7 +72,9 @@ help:
 					@echo "make             build ./${NAME} (fetches MiniLibX on Linux)"
 					@echo "make run         build and play MAP (default: ${MAP})"
 					@echo "make test        run the map validation tests (no display needed)"
-					@echo "make screenshot  render MAP headless to docs/assets/screenshot.png"
+					@echo "make screenshots render docs/assets/screenshot.png + demo.gif (needs mlx-shot)"
+					@echo "make docker      build and test inside ${IMAGE} (needs only Docker)"
+					@echo "make docker-shots render the screenshot and demo GIF inside ${IMAGE}"
 					@echo "make docs        build the docs site into site/ (needs mkdocs-material)"
 					@echo "make docs-serve  preview the docs site at http://127.0.0.1:8000"
 					@echo "make clean | fclean | re"
@@ -83,11 +88,23 @@ style:
 test:			${NAME}
 					./test/main.sh ./${NAME}
 
+screenshots:	${NAME}
+					./scripts/screenshots.sh ./${NAME} ${MAP} docs/assets
+
+# Kept for old muscle memory: one PNG, works with plain Xvfb (no mlx-shot).
 screenshot:	${NAME}
 					./scripts/screenshot.sh ./${NAME} ${MAP} docs/assets/screenshot.png
 
 docs:
 					mkdocs build --strict
+
+docker:
+					docker run --rm -v "$$PWD:/src" ${IMAGE} sh -c \
+						'make MLX_DIR=/opt/minilibx-linux && make test MLX_DIR=/opt/minilibx-linux'
+
+docker-shots:
+					docker run --rm -v "$$PWD:/src" ${IMAGE} \
+						make screenshots MLX_DIR=/opt/minilibx-linux
 
 docs-serve:
 					mkdocs serve
@@ -101,7 +118,7 @@ clean:
 
 fclean:		clean
 					${RM} ${NAME}
-					${RM} -r ${MLX_DIR} site
+					${RM} -r mlx site
 
 re: 			fclean all
 
@@ -111,4 +128,4 @@ debug:		clean
 debug:		all
 
 .PHONY : 	all clean fclean re bonus help run style test screenshot docs \
-					docs-serve check debug
+					docs-serve check debug docker docker-shots screenshots

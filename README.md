@@ -53,7 +53,8 @@ Pick another map with `make run MAP=assets/maps/obvious_walls.cub`.
 | `make` | Build `./cub3D` |
 | `make run [MAP=…]` | Build and play a map |
 | `make test` | Run the map validation tests (no display needed) |
-| `make screenshot` | Render a map headless to `docs/assets/screenshot.png` |
+| `make screenshots` | Render `docs/assets/screenshot.png` and `demo.gif` headless (needs `mlx-shot`) |
+| `make docker` / `make docker-shots` | Build and test, or render the images, inside `ghcr.io/mlrcbsousa/minilibx` (needs only Docker) |
 | `make docs-serve` | Preview the docs site locally |
 | `make help` | List everything |
 
@@ -90,7 +91,7 @@ include/    headers (cub3d.h, ft_mlx.h key codes, point/vector)
 libft/      own C standard library
 assets/     maps (.cub, incl. invalid_* test fixtures) and XPM textures
 test/       validation test runner
-scripts/    headless screenshot / GIF capture
+scripts/    headless screenshots + demo GIF (mlx-shot)
 docs/       docs site (MkDocs Material)
 ```
 
