@@ -16,6 +16,7 @@ int	main(int argc, char *argv[])
 {
 	t_app		self;
 
+	ft_bzero(&self, sizeof(t_app));
 	if (invalid(argc, argv))
 		usage();
 	parse(&self, argv[1]);
@@ -29,6 +30,7 @@ int	main(int argc, char *argv[])
 		settings_exit(&self, "cannot create window");
 	set_image(&self);
 	walls_create(&self);
+	bonus_init(&self);
 	mlx_hook(self.mlx_window, ON_KEYDOWN, 1, key_hook, &self);
 	mlx_hook(self.mlx_window, ON_DESTROY, 0, close_app, &self);
 	draw(&self);

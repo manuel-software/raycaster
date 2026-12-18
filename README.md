@@ -43,6 +43,7 @@ Pick another map with `make run MAP=assets/maps/obvious_walls.cub`.
 - Raycasting renderer: 1,200 rays per frame, 60° FOV, fish-eye correction
 - A different texture per wall face (N/S/E/W) and RGB floor and ceiling colors
 - Wall collision for movement
+- Bonus build (`make run-bonus`): minimap, doors, animated sprites, mouse look, wall sliding
 - A strict `.cub` parser with a clear `Error` message for each bad input
 - Linux and macOS, no dependencies beyond MiniLibX and X11
 
@@ -53,6 +54,8 @@ Pick another map with `make run MAP=assets/maps/obvious_walls.cub`.
 | `make` | Build `./cub3D` |
 | `make run [MAP=…]` | Build and play a map |
 | `make test` | Run the map validation tests (no display needed) |
+| `make bonus` / `make run-bonus` | Build or play `./cub3D_bonus` |
+| `make test-bonus` | Bonus map checks and headless pixel tests |
 | `make screenshots` | Render `docs/assets/screenshot.png` and `demo.gif` headless (needs `mlx-shot`) |
 | `make docker` / `make docker-shots` | Build and test, or render the images, inside `ghcr.io/mlrcbsousa/minilibx` (needs only Docker) |
 | `make docs-serve` | Preview the docs site locally |

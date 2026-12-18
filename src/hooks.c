@@ -17,6 +17,7 @@ int	close_app(t_app *self)
 	settings_destroy(self);
 	if (self->player)
 		free(self->player);
+	bonus_destroy(self);
 	mlx_destroy_image(self->mlx, self->img->img);
 	if (self->img)
 		free(self->img);
@@ -40,6 +41,8 @@ int	key_hook(int key, t_app *self)
 {
 	if (key == KEY_ESC)
 		close_app(self);
+	else if (BONUS && (key == KEY_SPACE || key == KEY_E))
+		door_toggle(self);
 	else if (key == KEY_A || key == KEY_D || key == KEY_W
 		|| key == KEY_S)
 		move(key, self);

@@ -106,7 +106,7 @@ void	raycast(t_app *self)
 	while (i < WIDTH)
 	{
 		ray.length = get_ray_length(self, ray);
-		ray.wall = get_ray_wall(self, ray);
+		ray.wall = ray_hit_wall(self, ray, get_ray_wall(self, ray));
 		draw_line(self, i, ray);
 		ray.angle = trim(ray.angle + DR);
 		i++;

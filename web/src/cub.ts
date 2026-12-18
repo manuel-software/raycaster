@@ -4,6 +4,9 @@
 // - a tab counts as 4 spaces (elements_convert_tab)
 // - every walkable cell needs 8 neighbours that exist and are not space
 //   (is_map_closed), and there is exactly one player.
+// Bonus maps (cub3D_bonus) may also use D (a closed door) and 2 (a sprite,
+// collected as an orb in the browser game). Doors and sprites need the
+// same closed surroundings as floor.
 
 export type Face = "NO" | "SO" | "WE" | "EA";
 export const FACES: Face[] = ["NO", "SO", "WE", "EA"];
@@ -16,6 +19,8 @@ export interface CubMap {
   height: number;
   grid: string[]; // grid[y][x], padded with spaces to width
   start: { x: number; y: number; dir: "N" | "S" | "E" | "W" };
+  sprites: { x: number; y: number }[]; // cells that held a 2 (now floor)
+  bonus: boolean; // uses D or 2
 }
 
 export class CubError extends Error {}
@@ -56,7 +61,7 @@ export function parseCub(text: string): CubMap {
   while (raw.length && !raw[raw.length - 1].trim()) raw.pop();
   if (!raw.length) throw new CubError("no map");
   if (raw.some((l) => !l.trim())) throw new CubError("empty line inside the map");
-  const bad = raw.join("").match(/[^ 01NSEW]/);
+  const bad = raw.join("").match(/[^ 01NSEWD2]/);
   if (bad) throw new CubError(`unexpected character '${bad[0]}' in the map`);
 
   const width = Math.max(...raw.map((l) => l.length));
@@ -82,5 +87,9 @@ export function parseCub(text: string): CubMap {
 
   const start = players[0];
   grid[start.y] = grid[start.y].slice(0, start.x) + "0" + grid[start.y].slice(start.x + 1);
-  return { textures: textures as Record<Face, string>, floor, ceiling, width, height, grid, start };
+  const sprites: CubMap["sprites"] = [];
+  grid.forEach((row, y) => [...row].forEach((c, x) => { if (c === "2") sprites.push({ x, y }); }));
+  for (let y = 0; y < height; y++) grid[y] = grid[y].replace(/2/g, "0");
+  const bonus = sprites.length > 0 || grid.some((r) => r.includes("D"));
+  return { textures: textures as Record<Face, string>, floor, ceiling, width, height, grid, start, sprites, bonus };
 }

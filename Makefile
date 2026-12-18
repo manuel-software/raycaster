@@ -24,7 +24,11 @@ SRC			= src/main.c src/draw.c src/hooks.c src/helpers.c src/test.c \
 					src/map_1.c src/settings.c src/elements.c src/elements_1.c \
 					src/maplines_1.c src/player.c src/raycast.c src/raycast_1.c \
 					src/move.c src/point.c src/validation.c src/vector.c src/image.c \
-					src/draw_1.c
+					src/draw_1.c src/bonus/bonus.c src/bonus/door.c \
+					src/bonus/minimap.c src/bonus/sprite.c src/bonus/sprite_1.c
+OBJ_BONUS	= ${SRC:%.c=obj_bonus/%.o}
+NAME_BONUS	= cub3D_bonus
+BONUS_MAP	?= assets/maps/bonus.cub
 
 NAME		= cub3D
 MAP			?= assets/maps/example.cub
@@ -57,6 +61,16 @@ obj/%.o:%.c | ${MLX_LIB}
 					@mkdir -p $(dir $@)
 					${CC} ${CFLAGS} ${INC} -c $< -o $@
 
+# Bonus: the same sources built with BONUS=1 (doors, minimap, animated
+# sprites, mouse look, wall sliding), as a separate binary.
+${NAME_BONUS}:	${OBJ_BONUS} ${MLX_LIB}
+					${MAKE} -C libft
+					${CC} ${CFLAGS} ${OBJ_BONUS} ${LINKS} -o $@
+
+obj_bonus/%.o:%.c | ${MLX_LIB}
+					@mkdir -p $(dir $@)
+					${CC} ${CFLAGS} -DBONUS=1 ${INC} -c $< -o $@
+
 ${MLX_DIR}:
 					git clone --quiet ${MLX_REPO} ${MLX_DIR}
 					git -C ${MLX_DIR} checkout --quiet ${MLX_REF}
@@ -66,12 +80,18 @@ ${MLX_DIR}/libmlx.a: | ${MLX_DIR}
 
 all:			${NAME}
 
-bonus:		all
+bonus:		${NAME_BONUS}
+
+run-bonus:	${NAME_BONUS}
+					./${NAME_BONUS} ${BONUS_MAP}
 
 help:
 					@echo "make             build ./${NAME} (fetches MiniLibX on Linux)"
 					@echo "make run         build and play MAP (default: ${MAP})"
 					@echo "make test        map validation + headless render tests"
+					@echo "make bonus       build ./${NAME_BONUS} (minimap, doors, sprites, mouse look)"
+					@echo "make run-bonus   build and play the bonus map"
+					@echo "make test-bonus  bonus map checks + headless pixel tests"
 					@echo "make screenshots render docs/assets/screenshot.png + demo.gif (needs mlx-shot)"
 					@echo "make docker      build and test inside ${IMAGE} (needs only Docker)"
 					@echo "make docker-shots render the screenshot and demo GIF inside ${IMAGE}"
@@ -89,6 +109,9 @@ style:
 
 test:			${NAME}
 					./test/main.sh ./${NAME}
+
+test-bonus:		${NAME} ${NAME_BONUS}
+					./test/bonus.sh ./${NAME} ./${NAME_BONUS}
 
 screenshots:	${NAME}
 					./scripts/screenshots.sh ./${NAME} ${MAP} docs/assets
@@ -123,10 +146,10 @@ check:
 
 clean:
 					${MAKE} clean -C libft
-					${RM} -r obj
+					${RM} -r obj obj_bonus
 
 fclean:		clean
-					${RM} ${NAME}
+					${RM} ${NAME} ${NAME_BONUS}
 					${RM} -r mlx site web/dist website/out website/.next
 
 re: 			fclean all
@@ -136,5 +159,5 @@ debug:		CFLAGS += -g -fsanitize=address
 debug:		clean
 debug:		all
 
-.PHONY : 	all clean fclean re bonus help run style test screenshot docs \
+.PHONY : 	all clean fclean re bonus run-bonus test-bonus help run style test screenshot docs \
 					docs-serve check debug docker docker-shots screenshots web e2e

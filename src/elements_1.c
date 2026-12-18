@@ -37,7 +37,7 @@ t_bool	is_element_bounded_and_wall(t_settings *s, t_point p)
 
 	x = (int)(p.x) >> BITS;
 	y = (int)(p.y) >> BITS;
-	return (is_element_bounded(s, x, y) && s->map[x][y] == MAP_WALL);
+	return (is_element_bounded(s, x, y) && is_blocking(s->map[x][y]));
 }
 
 t_bool	is_element_bounded_and_not_wall(t_settings *s, t_point p)
@@ -47,5 +47,5 @@ t_bool	is_element_bounded_and_not_wall(t_settings *s, t_point p)
 
 	x = (int)(p.x) >> BITS;
 	y = (int)(p.y) >> BITS;
-	return (is_element_bounded(s, x, y) && s->map[x][y] != MAP_WALL);
+	return (is_element_bounded(s, x, y) && !is_blocking(s->map[x][y]));
 }
