@@ -59,3 +59,4 @@ mlx/
 obj/
 site/
 .venv/
+.serve/

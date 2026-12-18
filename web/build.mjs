@@ -1,7 +1,7 @@
 // Build one self-contained index.html:
 // 1. inline the repo's valid maps and wall textures as a generated module,
 // 2. type-check, 3. bundle with esbuild, 4. inline the bundle into the page.
-import { readFileSync, writeFileSync, readdirSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { build } from "esbuild";
 
@@ -20,6 +20,8 @@ const git = (...a) => { try { return execFileSync("git", a, { encoding: "utf8" }
 const sha = process.env.GITHUB_SHA || git("rev-parse", "HEAD") || "unknown";
 const version = git("describe", "--tags", "--always", "--dirty") || sha.slice(0, 7);
 const stamp = { version, sha, built: new Date().toISOString() };
+// Public URL for absolute link-preview URLs (og:image must be absolute).
+const siteUrl = (process.env.SITE_URL ?? "https://mlrcbsousa.github.io/cub3d").replace(/\/$/, "");
 
 execFileSync("npx", ["tsc", "--noEmit"], { stdio: "inherit" });
 mkdirSync("dist", { recursive: true });
@@ -28,7 +30,9 @@ const js = out.outputFiles[0].text.replace(/<\/script/g, "<\\/script");
 const html = readFileSync("index.template.html", "utf8")
   .replace("/*BUNDLE*/", () => js)
   .replaceAll("__VERSION__", version)
-  .replace("__SHA__", sha);
+  .replace("__SHA__", sha)
+  .replaceAll("__SITE_URL__", siteUrl);
 writeFileSync("dist/index.html", html);
+copyFileSync("../docs/assets/og-demo.jpg", "dist/og.jpg"); // link-preview card
 writeFileSync("dist/version.json", JSON.stringify(stamp, null, 2) + "\n");
 console.log("dist/index.html", version, html.length, "bytes;", Object.keys(maps).length, "maps,", Object.keys(textures).length, "textures");

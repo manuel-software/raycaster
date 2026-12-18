@@ -1,0 +1,18 @@
+[
+  {
+    "out": "../docs/assets/og.jpg",
+    "path": "cub3d",
+    "title": ["A 3D maze", "from 1,200 rays."],
+    "meta": "C · MiniLibX · raycasting",
+    "image": "../docs/assets/screenshot.png",
+    "position": "60% center"
+  },
+  {
+    "out": "../docs/assets/og-demo.jpg",
+    "path": "cub3d/demo",
+    "title": ["cub3D in", "the browser."],
+    "meta": "Walk the maze · TypeScript port",
+    "image": "../docs/assets/web-demo.png",
+    "position": "65% 40%"
+  }
+]

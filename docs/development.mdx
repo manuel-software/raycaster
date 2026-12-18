@@ -1,4 +1,7 @@
-# Development
+---
+title: Development
+description: Make targets, tests, screenshots, the docs site and CI.
+---
 
 ## Make targets
 
@@ -50,13 +53,29 @@ CI renders both on every push, as a smoke test that the game starts and responds
 
 ## Docs site
 
-The site is [MkDocs Material](https://squidfunk.github.io/mkdocs-material/), configured in
-`mkdocs.yml`, with pages in `docs/`.
+The site is [Fumadocs](https://fumadocs.dev) (Next.js, shadcn-style UI) in `website/`, themed with the
+manuel.software design system: Host Grotesk and JetBrains Mono, one cobalt accent, hairlines instead of
+cards. The pages are the `.mdx` files in `docs/` (order in `docs/meta.json`); `website/scripts/sync.mjs`
+copies them, `docs/assets/` and the browser demo into the app before each build. Repo-specific settings
+(name, base path, public URL, preview card) live in `website/site.config.ts`.
 
 ```bash
-pip install -r docs/requirements.txt
-make docs-serve   # http://127.0.0.1:8000, reloads on save
+make docs-serve   # http://localhost:3000/cub3d/, reloads on save
+make docs         # static export into site/ (docs at /, demo at /demo/)
 ```
+
+### Link previews
+
+Every page carries Open Graph and Twitter/X card tags with absolute URLs, a description, icons and a
+1200×630 preview card, so a shared link shows a picture and a summary on WhatsApp, Slack, LinkedIn, X,
+iMessage and Discord. The cards (`docs/assets/og.jpg` for the docs, `og-demo.jpg` for the demo) are rendered
+from `web/og.cards.json` in the manuel.software layout:
+
+```bash
+cd web && npm run og   # needs Playwright's Chromium (npx playwright install chromium)
+```
+
+`web/e2e/meta.spec.ts` fails the build if a page loses its tags or the image is not 1200×630.
 
 ## Browser demo and end-to-end tests
 
@@ -74,7 +93,7 @@ To test the live site instead: `cd web && SITE_URL=https://mlrcbsousa.github.io/
 | Workflow | Runs on | Steps |
 |----------|---------|-------|
 | `ci.yml` | every push and PR | build, no-relink check, `make test`, headless render smoke test, norminette |
-| `pages.yml` | every push to `main` and every PR | `make docs` (MkDocs + browser demo), Playwright on the built site; on `main`: deploy to Pages, then Playwright on the live site with a version check |
+| `pages.yml` | every push to `main` and every PR | `make docs` (Fumadocs + browser demo), Playwright on the built site; on `main`: deploy to Pages, then Playwright on the live site with a version check |
 
 ## Git workflow
 

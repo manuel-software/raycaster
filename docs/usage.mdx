@@ -1,24 +1,32 @@
-# Usage
+---
+title: Usage
+description: Install, run, controls, the .cub map format and every error message.
+---
 
 ## Install and run
 
-=== "Linux (Debian / Ubuntu)"
+<Tabs items={["Linux (Debian / Ubuntu)", "macOS"]}>
+<Tab value="Linux (Debian / Ubuntu)">
 
-    ```bash
-    sudo apt-get install -y gcc make git libx11-dev libxext-dev libbsd-dev
-    make run
-    ```
+```bash
+sudo apt-get install -y gcc make git libx11-dev libxext-dev libbsd-dev
+make run
+```
 
-    MiniLibX is cloned into `mlx/` (pinned commit) and built the first time you run `make`.
+MiniLibX is cloned into `mlx/` (pinned commit) and built the first time you run `make`.
 
-=== "macOS"
+</Tab>
+<Tab value="macOS">
 
-    ```bash
-    make run
-    ```
+```bash
+make run
+```
 
-    Expects MiniLibX to be installed where the linker finds `-lmlx`
-    (the 42 school machines already have it).
+Expects MiniLibX to be installed where the linker finds `-lmlx`
+(the 42 school machines already have it).
+
+</Tab>
+</Tabs>
 
 `make run` builds `./cub3D` and opens the example map. To pick a map:
 
@@ -34,10 +42,10 @@ The window is **1200 × 800** with a **60°** field of view.
 
 | Key | Action |
 |-----|--------|
-| ++w++ / ++s++ | Move forward / backward |
-| ++a++ / ++d++ | Strafe left / right |
-| ++arrow-left++ / ++arrow-right++ | Turn left / right |
-| ++esc++ or the window close button | Quit |
+| <kbd>W</kbd> / <kbd>S</kbd> | Move forward / backward |
+| <kbd>A</kbd> / <kbd>D</kbd> | Strafe left / right |
+| <kbd>←</kbd> / <kbd>→</kbd> | Turn left / right |
+| <kbd>Esc</kbd> or the window close button | Quit |
 
 Movement checks the destination cell first, so you can't walk through walls.
 
@@ -90,9 +98,12 @@ Rules:
 - The map must be **closed**: no floor cell may touch the void or the edge of the file.
 - Rows can have different lengths, so irregular shapes work.
 
-!!! tip "Try the bundled maps"
-    `assets/maps/` has three playable maps (`example`, `cube`, `obvious_walls`) and one
-    broken map per validation rule (`invalid_*.cub`), which double as test fixtures.
+<Callout type="info" title="Try the bundled maps">
+
+`assets/maps/` has three playable maps (`example`, `cube`, `obvious_walls`) and one
+broken map per validation rule (`invalid_*.cub`), which double as test fixtures.
+
+</Callout>
 
 ## Errors
 

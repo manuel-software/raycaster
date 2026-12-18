@@ -76,9 +76,9 @@ help:
 					@echo "make docker      build and test inside ${IMAGE} (needs only Docker)"
 					@echo "make docker-shots render the screenshot and demo GIF inside ${IMAGE}"
 					@echo "make web         build the browser demo into web/dist/ (needs Node)"
-					@echo "make docs        build docs + demo into site/ (demo at site/demo/)"
+					@echo "make docs        build the docs site (Fumadocs) + demo into site/"
 					@echo "make e2e         Playwright tests against the built site/"
-					@echo "make docs-serve  preview the docs site at http://127.0.0.1:8000"
+					@echo "make docs-serve  preview the docs site at http://localhost:3000/cub3d/"
 					@echo "make clean | fclean | re"
 
 run:			${NAME}
@@ -101,9 +101,8 @@ web:
 					cd web && npm ci && npm run build
 
 docs:			web
-					mkdocs build --strict
-					mkdir -p site/demo
-					cp web/dist/index.html web/dist/version.json site/demo/
+					cd website && npm ci && npm run build
+					rm -rf site && cp -r website/out site
 
 e2e:			docs
 					cd web && npx playwright test
@@ -116,8 +115,8 @@ docker-shots:
 					docker run --rm -v "$$PWD:/src" ${IMAGE} \
 						make screenshots MLX_DIR=/opt/minilibx-linux
 
-docs-serve:
-					mkdocs serve
+docs-serve:		web
+					cd website && npm ci && npm run dev
 
 check:
 					-cat ./src/* | grep TODO
@@ -128,7 +127,7 @@ clean:
 
 fclean:		clean
 					${RM} ${NAME}
-					${RM} -r mlx site web/dist
+					${RM} -r mlx site web/dist website/out website/.next
 
 re: 			fclean all
 
