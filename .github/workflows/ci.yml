@@ -39,11 +39,8 @@ jobs:
       - name: Norminette
         run: norminette src include
 
-      - name: Headless render smoke test
-        run: |
-          make screenshot MLX_DIR=$MLX_DIR MAP=assets/maps/example.cub
-          mlx-shot -n cub3d -k "w w w w w w Right Right Right Right a a d d d d" \
-            docs/assets/walk.gif -- ./cub3D assets/maps/example.cub
+      - name: Render screenshot and demo GIF
+        run: make screenshots MLX_DIR=$MLX_DIR
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
@@ -51,4 +48,4 @@ jobs:
           name: screenshots
           path: |
             docs/assets/screenshot.png
-            docs/assets/walk.gif
+            docs/assets/demo.gif

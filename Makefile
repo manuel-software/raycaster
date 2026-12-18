@@ -72,9 +72,9 @@ help:
 					@echo "make             build ./${NAME} (fetches MiniLibX on Linux)"
 					@echo "make run         build and play MAP (default: ${MAP})"
 					@echo "make test        run the map validation tests (no display needed)"
-					@echo "make screenshot  render MAP headless to docs/assets/screenshot.png"
+					@echo "make screenshots render docs/assets/screenshot.png + demo.gif (needs mlx-shot)"
 					@echo "make docker      build and test inside ${IMAGE} (needs only Docker)"
-					@echo "make docker-shot render the screenshot inside ${IMAGE}"
+					@echo "make docker-shots render the screenshot and demo GIF inside ${IMAGE}"
 					@echo "make docs        build the docs site into site/ (needs mkdocs-material)"
 					@echo "make docs-serve  preview the docs site at http://127.0.0.1:8000"
 					@echo "make clean | fclean | re"
@@ -88,6 +88,10 @@ style:
 test:			${NAME}
 					./test/main.sh ./${NAME}
 
+screenshots:	${NAME}
+					./scripts/screenshots.sh ./${NAME} ${MAP} docs/assets
+
+# Kept for old muscle memory: one PNG, works with plain Xvfb (no mlx-shot).
 screenshot:	${NAME}
 					./scripts/screenshot.sh ./${NAME} ${MAP} docs/assets/screenshot.png
 
@@ -98,9 +102,9 @@ docker:
 					docker run --rm -v "$$PWD:/src" ${IMAGE} sh -c \
 						'make MLX_DIR=/opt/minilibx-linux && make test MLX_DIR=/opt/minilibx-linux'
 
-docker-shot:
+docker-shots:
 					docker run --rm -v "$$PWD:/src" ${IMAGE} \
-						make screenshot MLX_DIR=/opt/minilibx-linux
+						make screenshots MLX_DIR=/opt/minilibx-linux
 
 docs-serve:
 					mkdocs serve
@@ -124,4 +128,4 @@ debug:		clean
 debug:		all
 
 .PHONY : 	all clean fclean re bonus help run style test screenshot docs \
-					docs-serve check debug docker docker-shot
+					docs-serve check debug docker docker-shots screenshots

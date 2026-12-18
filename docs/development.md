@@ -9,7 +9,8 @@ Run `make help` for this list.
 | `make` | Build `./cub3D`. On Linux, clones and builds MiniLibX into `mlx/` first |
 | `make run [MAP=…]` | Build, then play `MAP` (default `assets/maps/example.cub`) |
 | `make test` | Run the validation tests (no display needed) |
-| `make screenshot [MAP=…]` | Render `MAP` headless to `docs/assets/screenshot.png` |
+| `make screenshots [MAP=…]` | Render `docs/assets/screenshot.png` and `demo.gif` headless with `mlx-shot` |
+| `make docker` / `make docker-shots` | Build and test, or render the images, inside `ghcr.io/mlrcbsousa/minilibx` |
 | `make docs` / `make docs-serve` | Build / live-preview this site |
 | `make style` | Run `norminette` on `src/`, `include/`, `libft/` |
 | `make debug` | Rebuild with `-g -fsanitize=address -DDEBUG_MODE` |
@@ -36,15 +37,16 @@ automatically.
 
 ## Screenshots and the demo GIF
 
-`scripts/screenshot.sh` starts a virtual X server (Xvfb), opens a map and captures it:
+`scripts/screenshots.sh` runs the real binary on a virtual X server with
+[`mlx-shot`](https://github.com/mlrcbsousa/42-pipeline/tree/main/docker/minilibx),
+saves `screenshot.png`, then sends a scripted walk (keys) and records `demo.gif`.
+The tools ship in the MiniLibX image, so with only Docker installed:
 
 ```bash
-sudo apt-get install -y xvfb imagemagick xdotool ffmpeg
-make screenshot                                                  # PNG
-./scripts/screenshot.sh ./cub3D assets/maps/example.cub docs/assets/demo.gif  # walk-through GIF
+make docker-shots
 ```
 
-CI runs the PNG version on every push as a smoke test that the game starts and renders.
+CI renders both on every push, as a smoke test that the game starts and responds to input, and uploads them as an artifact.
 
 ## Docs site
 
