@@ -10,7 +10,9 @@
 #                                                                              #
 # **************************************************************************** #
 
-CFLAGS	= -Wall -Wextra -Werror -O3
+# gnu17: GCC 15+ defaults to C23, where MiniLibX's `int (*)()` hook type
+# means "no arguments" and rejects our callbacks.
+CFLAGS	= -Wall -Wextra -Werror -O3 -std=gnu17
 LINKS		= -lm -Llibft -lft
 CC			= gcc
 RM			= rm -f
