@@ -16,7 +16,12 @@ const BIG_LENGTH = 1_000_000;
 
 export interface Player { x: number; y: number; angle: number }
 
-export interface Ray { angle: number; length: number; face: Face; hitX: number; hitY: number }
+export interface Ray { angle: number; length: number; face: Face; hitX: number; hitY: number; door: boolean }
+
+// Bonus: a closed door (D) blocks like a wall and draws the door texture.
+// An open door (O) is floor. Sprites are billboards clipped by `zbuf`.
+export interface Sprite { x: number; y: number }
+export interface Bonus { door: Texture; sprite: Texture; sprites: Sprite[] }
 
 export const trim = (a: number) => (a < 0 ? a + 2 * PI : a >= 2 * PI ? a - 2 * PI : a);
 const nearestTile = (v: number) => (Math.trunc(v) >> BITS) << BITS;
@@ -25,24 +30,29 @@ export function startAngle(dir: "N" | "S" | "E" | "W"): number {
   return { N: (3 * PI) / 2, S: PI / 2, E: 0, W: PI }[dir];
 }
 
-export function isWall(map: CubMap, x: number, y: number): boolean {
+export function cellAt(map: CubMap, x: number, y: number): string {
   const cx = Math.trunc(x) >> BITS;
   const cy = Math.trunc(y) >> BITS;
-  return cx >= 0 && cy >= 0 && cx < map.width && cy < map.height && map.grid[cy][cx] === "1";
+  return cx >= 0 && cy >= 0 && cx < map.width && cy < map.height ? map.grid[cy][cx] : " ";
+}
+
+export function isWall(map: CubMap, x: number, y: number): boolean {
+  const c = cellAt(map, x, y);
+  return c === "1" || c === "D";
 }
 
 // Step from grid line to grid line until a wall (get_ray_length_to_wall).
 function walk(map: CubMap, p: Player, x: number, y: number, ox: number, oy: number, max: number) {
   for (let i = 0; i < max; i++) {
-    if (isWall(map, x, y)) return { len: Math.hypot(x - p.x, y - p.y), x, y };
+    if (isWall(map, x, y)) return { len: Math.hypot(x - p.x, y - p.y), x, y, door: cellAt(map, x, y) === "D" };
     x += ox;
     y += oy;
   }
-  return { len: BIG_LENGTH, x, y };
+  return { len: BIG_LENGTH, x, y, door: false };
 }
 
 function toHorizontal(map: CubMap, p: Player, a: number) {
-  if (Math.abs(Math.sin(a)) < 1e-9) return { len: BIG_LENGTH, x: 0, y: 0 };
+  if (Math.abs(Math.sin(a)) < 1e-9) return { len: BIG_LENGTH, x: 0, y: 0, door: false };
   const aTan = -1 / Math.tan(a);
   if (a > PI) { // looking up: the next line is the top of our tile
     const y = nearestTile(p.y) - 0.0001;
@@ -53,7 +63,7 @@ function toHorizontal(map: CubMap, p: Player, a: number) {
 }
 
 function toVertical(map: CubMap, p: Player, a: number) {
-  if (Math.abs(Math.cos(a)) < 1e-9) return { len: BIG_LENGTH, x: 0, y: 0 };
+  if (Math.abs(Math.cos(a)) < 1e-9) return { len: BIG_LENGTH, x: 0, y: 0, door: false };
   const nTan = -Math.tan(a);
   if (a > PI / 2 && a < (3 * PI) / 2) { // looking left
     const x = nearestTile(p.x) - 0.0001;
@@ -67,16 +77,17 @@ export function castRay(map: CubMap, p: Player, angle: number): Ray {
   const h = toHorizontal(map, p, angle);
   const v = toVertical(map, p, angle);
   if (v.len < h.len) // a vertical grid line: an east or west face (get_ray_wall)
-    return { angle, length: v.len, hitX: v.x, hitY: v.y, face: angle > PI / 2 && angle < (3 * PI) / 2 ? "EA" : "WE" };
-  return { angle, length: h.len, hitX: h.x, hitY: h.y, face: angle > PI ? "SO" : "NO" };
+    return { angle, length: v.len, hitX: v.x, hitY: v.y, door: v.door, face: angle > PI / 2 && angle < (3 * PI) / 2 ? "EA" : "WE" };
+  return { angle, length: h.len, hitX: h.x, hitY: h.y, door: h.door, face: angle > PI ? "SO" : "NO" };
 }
 
-export interface Frame { rays: Ray[] }
+export interface Frame { rays: Ray[]; zbuf: Float64Array }
 
 // Fill one 1200x800 frame (draw_line for every column).
 export function render(
-  out: Uint32Array, map: CubMap, p: Player, tex: Record<Face, Texture>, shade: boolean,
+  out: Uint32Array, map: CubMap, p: Player, tex: Record<Face, Texture>, shade: boolean, bonus?: Bonus,
 ): Frame {
+  const zbuf = new Float64Array(WIDTH);
   const ceiling = abgr(map.ceiling);
   const floor = abgr(map.floor);
   const rays: Ray[] = [];
@@ -85,10 +96,11 @@ export function render(
     const ray = castRay(map, p, angle);
     rays.push(ray);
     const length = ray.length * Math.cos(p.angle - angle); // fish_bowl
+    zbuf[i] = length;
     const rayHeight = Math.trunc((SIZE * HEIGHT) / Math.max(length, 1e-6));
     const wallHeight = Math.min(rayHeight, HEIGHT);
     const wallOffset = Math.trunc(HEIGHT2 - wallHeight / 2);
-    const t = tex[ray.face];
+    const t = ray.door && bonus ? bonus.door : tex[ray.face];
     const along = ray.face === "EA" || ray.face === "WE" ? ray.hitY : ray.hitX;
     const tx = ((Math.floor(along + 1) % SIZE) + SIZE) % SIZE;
     const texX = Math.floor((tx * t.w) / SIZE);
@@ -105,7 +117,41 @@ export function render(
     for (; j < HEIGHT; j++) out[j * WIDTH + i] = floor;
     angle = trim(angle + DR);
   }
-  return { rays };
+  if (bonus) drawSprites(out, p, bonus, zbuf, shade);
+  return { rays, zbuf };
+}
+
+const KEY = 0xff00ff; // magenta = transparent, as in the C build (KEY_COLOR)
+
+// Billboards, far to near, one screen column at a time; a column is skipped
+// where the wall in front of it is nearer (sprite_columns in src/bonus/).
+function drawSprites(out: Uint32Array, p: Player, b: Bonus, zbuf: Float64Array, shade: boolean): void {
+  const t = b.sprite;
+  const seen = b.sprites
+    .map((s) => ({ dx: s.x - p.x, dy: s.y - p.y }))
+    .map(({ dx, dy }) => {
+      let diff = Math.atan2(dy, dx) - p.angle;
+      while (diff > PI) diff -= 2 * PI;
+      while (diff < -PI) diff += 2 * PI;
+      return { diff, perp: Math.hypot(dx, dy) * Math.cos(diff) };
+    })
+    .filter((s) => s.perp > 4 && Math.abs(s.diff) < 0.9)
+    .sort((a, b2) => b2.perp - a.perp);
+  for (const s of seen) {
+    const size = Math.trunc((SIZE * HEIGHT) / s.perp);
+    const cx = Math.trunc(WIDTH / 2 + s.diff / DR);
+    const left = cx - (size >> 1), top = Math.trunc(HEIGHT2 - size / 2);
+    const dim = shade ? Math.max(0.25, Math.min(1, 1 - s.perp / (SIZE * 14))) : 1;
+    for (let col = Math.max(0, left); col < Math.min(WIDTH, left + size); col++) {
+      if (s.perp >= zbuf[col]) continue;
+      const tx = Math.trunc(((col - left) * t.w) / size);
+      for (let row = Math.max(0, top); row < Math.min(HEIGHT, top + size); row++) {
+        const c = t.px[Math.trunc(((row - top) * t.h) / size) * t.w + tx];
+        if ((c & 0xffffff) === KEY || (c >>> 24) === 0) continue;
+        out[row * WIDTH + col] = dim === 1 ? c : darken(c, dim);
+      }
+    }
+  }
 }
 
 const abgr = (rgb: number) => (0xff000000 | ((rgb & 0xff) << 16) | (rgb & 0xff00) | ((rgb >> 16) & 0xff)) >>> 0;

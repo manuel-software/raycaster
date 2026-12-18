@@ -26,13 +26,25 @@ A frame of the example map matches the C screenshot pixel for pixel, apart from 
 | `W` `A` `S` `D` | Walk and strafe, smoothly, sliding along walls |
 | `Shift` | Run |
 | `←` `→` or the mouse | Turn (click the view to capture the mouse, `Esc` to release) |
-| Drag | On touch screens: sideways to turn, up or down to walk |
+| `Space` `E` | Open or close the door in front of you (bonus maps) |
+| Joystick, drag, Use | On phones: the joystick walks, a drag on the view turns, Use opens doors |
 | `1` `2` `3` | Switch map (the address bar keeps it) |
 | `m` | Minimap with the rays drawn |
 | `f` | Distance shading |
-| `p` | Save a PNG |
+| `p` | Save a 4K PNG (3840×2560, crisp pixels) |
 | `v` | Start or stop a video recording (MP4 or WebM) |
+| Share | Send a link that reopens the same map, spot and direction (system share sheet, or WhatsApp, X, Bluesky, LinkedIn, Facebook, Reddit and Copy link) |
 | `r` | Back to the start |
+
+## Orb race (bonus maps)
+
+The bonus maps (`bonus`, `bonus_door`) use the [bonus build](../bonus/)'s doors and animated sprites. In the browser each sprite is an orb to collect. The clock starts on your first step and stops on the last orb; your best time per map stays in the browser. Share after a run and the message carries your time.
+
+![The demo on a phone, in landscape](assets/web-mobile.png)
+
+The page is built for phones first: the toolbar wraps, buttons are at least 36 to 44 px, the view respects notches (`safe-area-inset`), and the touch controls only show on touch screens.
+
+Capture, recording and sharing come from the shared `canvas-capture-share` library (vendored in `web/src/vendor/`), the same one the fractal explorer uses.
 
 Drop your own `.cub` file (and its `.xpm` textures) on the page to play it. An invalid map shows an `Error` message, as the C binary does.
 
@@ -46,4 +58,4 @@ make e2e    # Playwright tests against site/
 
 The build type-checks with `tsc --strict`, bundles with esbuild and inlines everything into one HTML file. It stamps the build with `git describe`, shown in the Controls panel and in `demo/version.json`.
 
-Playwright tests cover the docs pages and the demo: it draws walls, walking and turning work, walls stop you, maps switch, invalid maps show an error, and a snapshot downloads. CI runs them on every pull request against the built site. After each deploy it runs them again against the live site and checks that the live build is the commit that was deployed.
+Playwright tests cover the docs pages and the demo: it draws walls, walking and turning work, walls stop you, maps switch, invalid maps show an error, a 4K snapshot opens the share sheet and downloads, a video records, a shared link reopens the same spot, doors open and close, collecting every orb finishes a run, sprites hide their key colour, and on a Pixel 7 the joystick walks and Use opens doors. CI runs them on every pull request against the built site. After each deploy it runs them again against the live site and checks that the live build is the commit that was deployed.

@@ -84,16 +84,109 @@ test.describe("browser demo", () => {
     await expect(page.locator("#error")).toContainText("not closed");
   });
 
-  test("snapshot downloads a PNG", async ({ page }) => {
-    const download = page.waitForEvent("download");
+  test("snapshot saves a 4K PNG and opens the share sheet @mobile", async ({ page }) => {
     await page.getByRole("button", { name: "Snapshot" }).click();
+    const sheet = page.getByTestId("capture-sheet");
+    await expect(sheet.locator("img")).toBeVisible();
+    const size = await sheet.locator("img").evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight]);
+    expect(size).toEqual([3840, 2560]);
+    const download = page.waitForEvent("download");
+    await sheet.getByTestId("save-file").click();
     expect((await download).suggestedFilename()).toMatch(/^cub3d-example-.*\.png$/);
-    await expect(page.locator("#capture img")).toBeVisible();
+    await expect(sheet.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /wa\.me/);
+  });
+
+  test("records a video", async ({ page }) => {
+    await page.getByRole("button", { name: "Record" }).click();
+    await page.waitForTimeout(1200);
+    await page.getByRole("button", { name: "Stop" }).click();
+    const video = page.getByTestId("capture-sheet").locator("video");
+    await expect(video).toBeVisible();
+    const bytes = await video.evaluate(async (v: HTMLVideoElement) => (await (await fetch(v.src)).blob()).size);
+    expect(bytes).toBeGreaterThan(5_000);
+  });
+
+  test("a shared link reopens the same map, spot and direction", async ({ page }) => {
+    await page.goto("demo/#map=bonus.cub&x=200&y=160&a=1.000");
+    await page.reload(); // a hash-only change does not reload the page
+    await page.waitForFunction(() => "__cub3d" in globalThis);
+    const s = await probe(page);
+    expect(s.map).toBe("bonus.cub");
+    expect(s.player).toEqual({ x: 200, y: 160, angle: 1 });
   });
 
   test("serves the expected build", async ({ page, request }) => {
     const v = await (await request.get("demo/version.json")).json();
     await expect(page.locator("[data-version]")).toHaveText(v.version);
     if (process.env.EXPECT_SHA) expect(v.sha).toBe(process.env.EXPECT_SHA);
+  });
+
+  test("bonus: Space opens a door and E closes it", async ({ page }) => {
+    await page.getByRole("button", { name: "bonus_door", exact: true }).click();
+    await page.evaluate(() => (globalThis as any).__cub3d.place(9, 6, 0)); // facing the door at (10, 6)
+    const cell = () => page.evaluate(() => (globalThis as any).__cub3d.cell(10, 6));
+    expect(await cell()).toBe("D");
+    await page.locator("canvas").focus();
+    await page.keyboard.press("Space");
+    expect(await cell()).toBe("O");
+    await page.keyboard.press("KeyE");
+    expect(await cell()).toBe("D");
+  });
+
+  test("bonus: walking into every orb finishes the run with a time", async ({ page }) => {
+    await page.getByRole("button", { name: "bonus_door", exact: true }).click();
+    await expect(page.locator("#status")).toHaveText(/Orbs 0\/4/);
+    // Orbs sit at (2,2), (11,2), (7,6), (14,6). Stand next to each and step in.
+    for (const [x, y] of [[7, 6], [2, 2], [11, 2], [14, 6]]) {
+      await page.evaluate(([x, y]) => (globalThis as any).__cub3d.place(x - 1, y, 0), [x, y]);
+      await page.locator("canvas").focus();
+      await page.keyboard.down("KeyW");
+      await page.waitForTimeout(450);
+      await page.keyboard.up("KeyW");
+    }
+    const o = await page.evaluate(() => (globalThis as any).__cub3d.orbs);
+    expect(o).toEqual({ left: 0, total: 4, done: true });
+    await expect(page.locator("#status")).toHaveText(/All 4 orbs in \d+\.\d s/);
+  });
+
+  test("bonus: sprites are drawn without their magenta key colour @mobile", async ({ page }) => {
+    await page.getByRole("button", { name: "bonus_door", exact: true }).click();
+    await page.waitForTimeout(300);
+    const magenta = await page.evaluate(() => {
+      const c = document.querySelector("canvas")!;
+      const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 0 && d[i + 2] === 255) n++;
+      return n;
+    });
+    expect(magenta).toBe(0);
+    expect(await wallShare(page)).toBeGreaterThan(0.1);
+  });
+
+  test("touch: the joystick walks and Use opens doors @mobile", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "touch controls are shown on touch screens");
+    await page.getByRole("button", { name: "bonus_door", exact: true }).click();
+    await page.evaluate(() => (globalThis as any).__cub3d.place(5, 6, 0));
+    const before = await probe(page);
+    const stick = page.getByTestId("stick");
+    await expect(stick).toBeVisible();
+    const box = (await stick.boundingBox())!;
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    await stick.dispatchEvent("pointerdown", { pointerId: 7, pointerType: "touch", clientX: cx, clientY: cy, isPrimary: true });
+    await stick.dispatchEvent("pointermove", { pointerId: 7, pointerType: "touch", clientX: cx, clientY: cy - box.height / 2, isPrimary: true });
+    await page.waitForTimeout(500);
+    await stick.dispatchEvent("pointerup", { pointerId: 7, pointerType: "touch", clientX: cx, clientY: cy, isPrimary: true });
+    expect((await probe(page)).player.x).toBeGreaterThan(before.player.x + 30); // forward = east
+    await page.evaluate(() => (globalThis as any).__cub3d.place(9, 6, 0));
+    await page.getByRole("button", { name: "Use" }).tap();
+    expect(await page.evaluate(() => (globalThis as any).__cub3d.cell(10, 6))).toBe("O");
+  });
+
+  test("share falls back to links when the system share sheet is missing @mobile", async ({ page }) => {
+    await page.evaluate(() => { Object.defineProperty(navigator, "share", { value: undefined }); });
+    await page.getByRole("button", { name: "Share" }).click();
+    const sheet = page.getByTestId("capture-sheet");
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /map%3Dexample\.cub/);
   });
 });
