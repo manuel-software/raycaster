@@ -1,83 +1,103 @@
-# cub3d
-42 school cub3d project
+<h1 align="center">cub3D</h1>
+
+<p align="center">
+  A first-person raycasting engine written from scratch in C with MiniLibX.<br>
+  <a href="https://mlrcbsousa.github.io/cub3d/"><b>Docs site</b></a> ·
+  <a href="https://mlrcbsousa.github.io/cub3d/usage/">Usage</a> ·
+  <a href="https://mlrcbsousa.github.io/cub3d/architecture/">Architecture</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/mlrcbsousa/cub3d/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mlrcbsousa/cub3d/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/mlrcbsousa/cub3d/actions/workflows/docs.yml"><img alt="Docs" src="https://github.com/mlrcbsousa/cub3d/actions/workflows/docs.yml/badge.svg"></a>
+  <img alt="42 School" src="https://img.shields.io/badge/42-cub3D-000?logo=42">
+  <img alt="C" src="https://img.shields.io/badge/language-C-555">
+</p>
+
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="Walking through the example map" width="600">
+</p>
+
+## Quick start
+
+```bash
+# Linux (Debian/Ubuntu)
+sudo apt-get install -y gcc make git libx11-dev libxext-dev libbsd-dev
+git clone https://github.com/mlrcbsousa/cub3d.git && cd cub3d
+make run
+```
+
+That's it. `make run` fetches MiniLibX on first use, builds `./cub3D` and opens the example
+map. On macOS, install MiniLibX first (it's already on 42 machines), then `make run`.
+
+| Key | Action |
+|-----|--------|
+| `W` `A` `S` `D` | Move and strafe |
+| `←` `→` | Turn |
+| `ESC` | Quit |
+
+Pick another map with `make run MAP=assets/maps/obvious_walls.cub`.
+
+## Features
+
+- Raycasting renderer: 1,200 rays per frame, 60° FOV, fish-eye correction
+- A different texture per wall face (N/S/E/W) and RGB floor and ceiling colors
+- Wall collision for movement
+- A strict `.cub` parser with a clear `Error` message for each bad input
+- Linux and macOS, no dependencies beyond MiniLibX and X11
+
+## Make targets
+
+| Command | What it does |
+|---------|--------------|
+| `make` | Build `./cub3D` |
+| `make run [MAP=…]` | Build and play a map |
+| `make test` | Run the map validation tests (no display needed) |
+| `make screenshot` | Render a map headless to `docs/assets/screenshot.png` |
+| `make docs-serve` | Preview the docs site locally |
+| `make help` | List everything |
+
+## Map format
+
+```text
+NO ./assets/walls/wall_north.xpm     textures, one per wall face
+SO ./assets/walls/wall_south.xpm
+WE ./assets/walls/wall_west.xpm
+EA ./assets/walls/wall_east.xpm
+F 202,164,114                        floor color
+C 135,206,235                        ceiling color
+
+111111
+100101                               1 wall, 0 floor
+1000N1                               N/S/E/W player start and facing
+111111                               must be closed by walls
+```
+
+Full rules and every error message are in the [usage guide](docs/usage.md).
+
+## How it works
+
+For each of the 1,200 screen columns, cub3D casts a ray from the player, finds the nearest
+wall by stepping across horizontal and vertical grid lines, corrects the distance for
+fish-eye, and draws a textured wall slice whose height shrinks with distance. The
+[architecture page](docs/architecture.md) walks through the flow and every source file.
+
+## Project layout
+
+```text
+src/        engine: parsing, raycasting, drawing, input
+include/    headers (cub3d.h, ft_mlx.h key codes, point/vector)
+libft/      own C standard library
+assets/     maps (.cub, incl. invalid_* test fixtures) and XPM textures
+test/       validation test runner
+scripts/    headless screenshot / GIF capture
+docs/       docs site (MkDocs Material)
+```
 
 ## Resources
 
-- [Ray Casting Tutorial](https://permadi.com/1996/05/ray-casting-tutorial-2/)
-- [Make Your Own Raycaster Part 1](https://www.youtube.com/watch?v=gYRrGTC7GtA)
-- https://github.com/terry-yes/mlx_example
-- https://harm-smits.github.io/42docs/libs/minilibx.html
-- [The Epic](https://github.com/gleal42/cub3d)
+- [Ray-Casting Tutorial (F. Permadi)](https://permadi.com/1996/05/ray-casting-tutorial-2/)
+- [Make Your Own Raycaster (3DSage)](https://www.youtube.com/watch?v=gYRrGTC7GtA)
+- [MiniLibX docs](https://harm-smits.github.io/42docs/libs/minilibx.html)
 
-## Development Workflow
-
-1.  The main development branch is called `main`.
-
-    ```bash
-    git checkout main
-    ```
-
-2.  Prefix your branch name with your initials.
-
-    ```bash
-    git checkout -b ms/$FEATURE/$SUB-FEATURE
-    ```
-
-3.  Write your magical code
-
-4.  Add and commit your changes to the branch:
-
-    ```bash
-    git add . && git commit -m "$COMMIT MESSAGE"
-    ```
-
-5.  **A note on Commit messages:** Full __capitalized__ and __punctuated__ English sentences please.
-    This helps tremendously with reviewing and commit history tracking.
-    Be **precise** and use the __present__ tense, as if you had written the commit before you added the code.
-
-    - Type of commit is a useful information (a `fix`, an `improvement`, a `refactoring`, a `removal`).
-    - A link to the main issue/task, this can also be done more easily in the main PR post on GitHub.
-    - The message should explain why this commit is done. This will also improve the history.
-
-6.  After merging with root branch for any updates:
-
-    ```bash
-    git push origin ms/$FEATURE/$SUB-FEATURE
-    ```
-
-7. Open a PR to merge with the `main` branch on the GitHub website.
-
-
-### To merge new `main` changes on your branch
-
-1.  Checkout to `main` from your branch.
-
-    ```bash
-    git checkout main
-    ```
-
-2.  Pull newest stuff from remote.
-
-    ```bash
-    git pull origin main
-    ```
-
-3.  Checkout to your work branch.
-
-    ```bash
-    git checkout ms/feature/sub-feature
-    ```
-
-4.  Merge your local updated `main` to your work branch.
-
-    ```bash
-    git merge main
-    ```
-
-5.  Solve conflicts if any, add and merge them.
-
-6.  Push your updated work branch.
-
-    ```bash
-    git push
-    ```
+Made at 42 by [msousa](https://github.com/mlrcbsousa) and [josantos](https://github.com/J0Santos).
