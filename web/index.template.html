@@ -74,6 +74,7 @@
   @media (pointer: coarse) and (orientation: portrait) {
     #stick, #use { bottom: calc(var(--pad-b) + 64px); }
   }
+  @media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } } /* iOS zooms on fields under 16px */
 </style>
 </head>
 <body>
