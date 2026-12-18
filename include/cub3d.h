@@ -199,6 +199,7 @@ void		map_loop(t_app *self, t_bool (*f)(t_app *, int, int));
 
 /* player */
 void		player_init(t_app *self);
+void		settings_exit(t_app *self, char *error);
 t_player	*player_create(void);
 t_bool		set_player(t_app *self, int i, int j);
 

@@ -58,10 +58,10 @@ void	print_error(char *input, char *msg)
 
 void	usage(void)
 {
-	ft_putendl_fd(NULL, STDOUT_FILENO);
-	ft_putendl_fd("Usage: ./cub3d <map>", STDOUT_FILENO);
-	ft_putendl_fd(NULL, STDOUT_FILENO);
-	ft_putendl_fd("   - map		Path to *.cub file", STDOUT_FILENO);
-	ft_putendl_fd(NULL, STDOUT_FILENO);
-	exit(0);
+	ft_putendl_fd(NULL, STDERR_FILENO);
+	ft_putendl_fd("Usage: ./cub3D <map>", STDERR_FILENO);
+	ft_putendl_fd(NULL, STDERR_FILENO);
+	ft_putendl_fd("   - map		Path to *.cub file", STDERR_FILENO);
+	ft_putendl_fd(NULL, STDERR_FILENO);
+	exit(EXIT_FAILURE);
 }
