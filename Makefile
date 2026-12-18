@@ -71,7 +71,7 @@ bonus:		all
 help:
 					@echo "make             build ./${NAME} (fetches MiniLibX on Linux)"
 					@echo "make run         build and play MAP (default: ${MAP})"
-					@echo "make test        run the map validation tests (no display needed)"
+					@echo "make test        map validation + headless render tests"
 					@echo "make screenshots render docs/assets/screenshot.png + demo.gif (needs mlx-shot)"
 					@echo "make docker      build and test inside ${IMAGE} (needs only Docker)"
 					@echo "make docker-shots render the screenshot and demo GIF inside ${IMAGE}"
