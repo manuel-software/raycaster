@@ -75,7 +75,9 @@ help:
 					@echo "make screenshots render docs/assets/screenshot.png + demo.gif (needs mlx-shot)"
 					@echo "make docker      build and test inside ${IMAGE} (needs only Docker)"
 					@echo "make docker-shots render the screenshot and demo GIF inside ${IMAGE}"
-					@echo "make docs        build the docs site into site/ (needs mkdocs-material)"
+					@echo "make web         build the browser demo into web/dist/ (needs Node)"
+					@echo "make docs        build docs + demo into site/ (demo at site/demo/)"
+					@echo "make e2e         Playwright tests against the built site/"
 					@echo "make docs-serve  preview the docs site at http://127.0.0.1:8000"
 					@echo "make clean | fclean | re"
 
@@ -95,8 +97,16 @@ screenshots:	${NAME}
 screenshot:	${NAME}
 					./scripts/screenshot.sh ./${NAME} ${MAP} docs/assets/screenshot.png
 
-docs:
+web:
+					cd web && npm ci && npm run build
+
+docs:			web
 					mkdocs build --strict
+					mkdir -p site/demo
+					cp web/dist/index.html web/dist/version.json site/demo/
+
+e2e:			docs
+					cd web && npx playwright test
 
 docker:
 					docker run --rm -v "$$PWD:/src" ${IMAGE} sh -c \
@@ -118,7 +128,7 @@ clean:
 
 fclean:		clean
 					${RM} ${NAME}
-					${RM} -r mlx site
+					${RM} -r mlx site web/dist
 
 re: 			fclean all
 
@@ -128,4 +138,4 @@ debug:		clean
 debug:		all
 
 .PHONY : 	all clean fclean re bonus help run style test screenshot docs \
-					docs-serve check debug docker docker-shots screenshots
+					docs-serve check debug docker docker-shots screenshots web e2e

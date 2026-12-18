@@ -11,6 +11,8 @@ shooters. No OpenGL, no game engine: every pixel of every frame is computed by c
 
 ![Walking through the example map](assets/demo.gif){ width="600" }
 
+[Play it in the browser](demo/){ .md-button .md-button--primary }
+
 ## Quick start
 
 === "Linux"

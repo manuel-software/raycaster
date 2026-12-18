@@ -2,6 +2,7 @@
 
 <p align="center">
   A first-person raycasting engine written from scratch in C with MiniLibX.<br>
+  <a href="https://mlrcbsousa.github.io/cub3d/demo/"><b>Play in the browser</b></a> ·
   <a href="https://mlrcbsousa.github.io/cub3d/"><b>Docs site</b></a> ·
   <a href="https://mlrcbsousa.github.io/cub3d/usage/">Usage</a> ·
   <a href="https://mlrcbsousa.github.io/cub3d/architecture/">Architecture</a>
@@ -9,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/mlrcbsousa/cub3d/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mlrcbsousa/cub3d/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/mlrcbsousa/cub3d/actions/workflows/docs.yml"><img alt="Docs" src="https://github.com/mlrcbsousa/cub3d/actions/workflows/docs.yml/badge.svg"></a>
+  <a href="https://github.com/mlrcbsousa/cub3d/actions/workflows/pages.yml"><img alt="Docs" src="https://github.com/mlrcbsousa/cub3d/actions/workflows/pages.yml/badge.svg"></a>
   <img alt="42 School" src="https://img.shields.io/badge/42-cub3D-000?logo=42">
   <img alt="C" src="https://img.shields.io/badge/language-C-555">
 </p>
