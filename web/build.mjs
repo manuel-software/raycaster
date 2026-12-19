@@ -29,8 +29,6 @@ const siteUrl = (process.env.SITE_URL ?? "https://mlrcbsousa.github.io/cub3d").r
 execFileSync("npx", ["tsc", "--noEmit"], { stdio: "inherit" });
 mkdirSync("dist", { recursive: true });
 const out = await build({ entryPoints: ["src/boot.ts"], bundle: true, format: "iife", minify: true, write: false, target: "es2022" });
-// The 3D view is a separate file, fetched only when someone presses 3D.
-await build({ entryPoints: ["src/view3d.ts"], bundle: true, format: "iife", minify: true, outfile: "dist/view3d.js", target: "es2022", legalComments: "none" });
 const js = out.outputFiles[0].text.replace(/<\/script/g, "<\\/script");
 const html = readFileSync("index.template.html", "utf8")
   .replace("/*BUNDLE*/", () => js)
