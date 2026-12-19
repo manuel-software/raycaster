@@ -14,14 +14,16 @@ const PI = Math.PI;
 export const DR = 0.00087266666; // angle between two rays: 1,200 rays ≈ 60° FOV
 const BIG_LENGTH = 1_000_000;
 
-export interface Player { x: number; y: number; angle: number }
+export interface Player { x: number; y: number; angle: number; z?: number } // z: camera lift (jumping), world units
 
-export interface Ray { angle: number; length: number; face: Face; hitX: number; hitY: number; door: boolean }
+export interface Ray { angle: number; length: number; face: Face; hitX: number; hitY: number; door: boolean; cell: string }
 
 // Bonus: a closed door (D) blocks like a wall and draws the door texture.
 // An open door (O) is floor. Sprites are billboards clipped by `zbuf`.
-export interface Sprite { x: number; y: number }
-export interface Bonus { door: Texture; sprite: Texture; sprites: Sprite[] }
+// Game sprites may carry their own texture, a size (1 = a full tile, standing
+// on the floor) and a lift above the floor in world units.
+export interface Sprite { x: number; y: number; tex?: Texture; scale?: number; lift?: number }
+export interface Bonus { door: Texture; sprite: Texture; sprites: Sprite[]; cells?: Record<string, Texture> }
 
 export const trim = (a: number) => (a < 0 ? a + 2 * PI : a >= 2 * PI ? a - 2 * PI : a);
 const nearestTile = (v: number) => (Math.trunc(v) >> BITS) << BITS;
@@ -38,21 +40,21 @@ export function cellAt(map: CubMap, x: number, y: number): string {
 
 export function isWall(map: CubMap, x: number, y: number): boolean {
   const c = cellAt(map, x, y);
-  return c === "1" || c === "D";
+  return c === "1" || c === "D" || c === "X"; // X: the game's exit
 }
 
 // Step from grid line to grid line until a wall (get_ray_length_to_wall).
 function walk(map: CubMap, p: Player, x: number, y: number, ox: number, oy: number, max: number) {
   for (let i = 0; i < max; i++) {
-    if (isWall(map, x, y)) return { len: Math.hypot(x - p.x, y - p.y), x, y, door: cellAt(map, x, y) === "D" };
+    if (isWall(map, x, y)) { const cell = cellAt(map, x, y); return { len: Math.hypot(x - p.x, y - p.y), x, y, door: cell === "D", cell }; }
     x += ox;
     y += oy;
   }
-  return { len: BIG_LENGTH, x, y, door: false };
+  return { len: BIG_LENGTH, x, y, door: false, cell: "1" };
 }
 
 function toHorizontal(map: CubMap, p: Player, a: number) {
-  if (Math.abs(Math.sin(a)) < 1e-9) return { len: BIG_LENGTH, x: 0, y: 0, door: false };
+  if (Math.abs(Math.sin(a)) < 1e-9) return { len: BIG_LENGTH, x: 0, y: 0, door: false, cell: "1" };
   const aTan = -1 / Math.tan(a);
   if (a > PI) { // looking up: the next line is the top of our tile
     const y = nearestTile(p.y) - 0.0001;
@@ -63,7 +65,7 @@ function toHorizontal(map: CubMap, p: Player, a: number) {
 }
 
 function toVertical(map: CubMap, p: Player, a: number) {
-  if (Math.abs(Math.cos(a)) < 1e-9) return { len: BIG_LENGTH, x: 0, y: 0, door: false };
+  if (Math.abs(Math.cos(a)) < 1e-9) return { len: BIG_LENGTH, x: 0, y: 0, door: false, cell: "1" };
   const nTan = -Math.tan(a);
   if (a > PI / 2 && a < (3 * PI) / 2) { // looking left
     const x = nearestTile(p.x) - 0.0001;
@@ -77,8 +79,8 @@ export function castRay(map: CubMap, p: Player, angle: number): Ray {
   const h = toHorizontal(map, p, angle);
   const v = toVertical(map, p, angle);
   if (v.len < h.len) // a vertical grid line: an east or west face (get_ray_wall)
-    return { angle, length: v.len, hitX: v.x, hitY: v.y, door: v.door, face: angle > PI / 2 && angle < (3 * PI) / 2 ? "EA" : "WE" };
-  return { angle, length: h.len, hitX: h.x, hitY: h.y, door: h.door, face: angle > PI ? "SO" : "NO" };
+    return { angle, length: v.len, hitX: v.x, hitY: v.y, door: v.door, cell: v.cell, face: angle > PI / 2 && angle < (3 * PI) / 2 ? "EA" : "WE" };
+  return { angle, length: h.len, hitX: h.x, hitY: h.y, door: h.door, cell: h.cell, face: angle > PI ? "SO" : "NO" };
 }
 
 export interface Frame { rays: Ray[]; zbuf: Float64Array }
@@ -88,6 +90,7 @@ export function render(
   out: Uint32Array, map: CubMap, p: Player, tex: Record<Face, Texture>, shade: boolean, bonus?: Bonus,
 ): Frame {
   const zbuf = new Float64Array(WIDTH);
+  const z = p.z ?? 0;
   const ceiling = abgr(map.ceiling);
   const floor = abgr(map.floor);
   const rays: Ray[] = [];
@@ -98,17 +101,19 @@ export function render(
     const length = ray.length * Math.cos(p.angle - angle); // fish_bowl
     zbuf[i] = length;
     const rayHeight = Math.trunc((SIZE * HEIGHT) / Math.max(length, 1e-6));
-    const wallHeight = Math.min(rayHeight, HEIGHT);
-    const wallOffset = Math.trunc(HEIGHT2 - wallHeight / 2);
-    const t = ray.door && bonus ? bonus.door : tex[ray.face];
+    // A raised camera (z > 0) moves the whole wall down the screen. With z = 0
+    // this is the C build's wall_offset and wall_height exactly.
+    const offset = Math.trunc(HEIGHT2 - rayHeight / 2 + (z * HEIGHT) / Math.max(length, 1e-6));
+    const wallOffset = Math.max(0, offset);
+    const wallEnd = Math.min(HEIGHT, offset + rayHeight);
+    const t = bonus?.cells?.[ray.cell] ?? (ray.door && bonus ? bonus.door : tex[ray.face]);
     const along = ray.face === "EA" || ray.face === "WE" ? ray.hitY : ray.hitX;
     const tx = ((Math.floor(along + 1) % SIZE) + SIZE) % SIZE;
     const texX = Math.floor((tx * t.w) / SIZE);
-    const offset = Math.trunc(HEIGHT2 - rayHeight / 2);
     const dim = shade ? Math.max(0.25, Math.min(1, 1 - length / (SIZE * 14))) : 1;
     let j = 0;
     for (; j < wallOffset; j++) out[j * WIDTH + i] = ceiling;
-    for (; j < wallOffset + wallHeight && j < HEIGHT; j++) {
+    for (; j < wallEnd; j++) {
       const ty = Math.trunc(((j - offset) * SIZE) / rayHeight);
       const texY = Math.min(t.h - 1, Math.max(0, Math.floor((ty * t.h) / SIZE)));
       const c = t.px[texY * t.w + texX];
@@ -117,7 +122,7 @@ export function render(
     for (; j < HEIGHT; j++) out[j * WIDTH + i] = floor;
     angle = trim(angle + DR);
   }
-  if (bonus) drawSprites(out, p, bonus, zbuf, shade);
+  if (bonus) drawSprites(out, p, bonus, zbuf, shade, z);
   return { rays, zbuf };
 }
 
@@ -125,22 +130,26 @@ const KEY = 0xff00ff; // magenta = transparent, as in the C build (KEY_COLOR)
 
 // Billboards, far to near, one screen column at a time; a column is skipped
 // where the wall in front of it is nearer (sprite_columns in src/bonus/).
-function drawSprites(out: Uint32Array, p: Player, b: Bonus, zbuf: Float64Array, shade: boolean): void {
-  const t = b.sprite;
+function drawSprites(out: Uint32Array, p: Player, b: Bonus, zbuf: Float64Array, shade: boolean, z: number): void {
   const seen = b.sprites
-    .map((s) => ({ dx: s.x - p.x, dy: s.y - p.y }))
-    .map(({ dx, dy }) => {
+    .map((s) => ({ s, dx: s.x - p.x, dy: s.y - p.y }))
+    .map(({ s, dx, dy }) => {
       let diff = Math.atan2(dy, dx) - p.angle;
       while (diff > PI) diff -= 2 * PI;
       while (diff < -PI) diff += 2 * PI;
-      return { diff, perp: Math.hypot(dx, dy) * Math.cos(diff) };
+      return { s, diff, perp: Math.hypot(dx, dy) * Math.cos(diff) };
     })
     .filter((s) => s.perp > 4 && Math.abs(s.diff) < 0.9)
     .sort((a, b2) => b2.perp - a.perp);
-  for (const s of seen) {
-    const size = Math.trunc((SIZE * HEIGHT) / s.perp);
+  for (const { s: sp, ...s } of seen) {
+    const t = sp.tex ?? b.sprite;
+    const k = sp.scale ?? 1;
+    const f = HEIGHT / s.perp; // pixels per world unit at this depth
+    const size = Math.trunc(SIZE * k * f);
     const cx = Math.trunc(WIDTH / 2 + s.diff / DR);
-    const left = cx - (size >> 1), top = Math.trunc(HEIGHT2 - size / 2);
+    // Stands on the floor: a full-size sprite fills floor to ceiling, as in the C build.
+    const floorY = HEIGHT2 + (SIZE / 2 + z - (sp.lift ?? 0)) * f;
+    const left = cx - (size >> 1), top = Math.trunc(floorY - size);
     const dim = shade ? Math.max(0.25, Math.min(1, 1 - s.perp / (SIZE * 14))) : 1;
     for (let col = Math.max(0, left); col < Math.min(WIDTH, left + size); col++) {
       if (s.perp >= zbuf[col]) continue;
