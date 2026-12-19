@@ -31,6 +31,7 @@ A frame of the example map matches the C screenshot pixel for pixel, apart from 
 | `1` `2` `3` | Switch map (the address bar keeps it) |
 | `m` | Minimap with the rays drawn |
 | `f` | Distance shading |
+| `t` | 3D view of the same map and game (see below) |
 | `p` | Save a 4K PNG (3840×2560, crisp pixels) |
 | `v` | Start or stop a video recording (MP4 or WebM) |
 | Share | Send a link that reopens the same map, spot and direction (system share sheet, or WhatsApp, X, Bluesky, LinkedIn, Facebook, Reddit and Copy link) |
@@ -63,6 +64,14 @@ Press **Quest** (or open [`demo/#quest=1`](../demo/#quest=1)) for a game built o
 ![Quest mode on a phone, in landscape](assets/web-quest-mobile.png)
 
 Levels come from the shared `grid-dungeon` library (vendored in `web/src/vendor/`): seeded rooms and corridors, doors in doorways, the exit on the far room's wall, plus breadth-first paths and line of sight for the enemies.
+
+## 3D view
+
+![The bonus map in the 3D view](assets/web-3d.png)
+
+**3D** draws the same map, textures, doors, orbs and quest enemies as real geometry, from the player's position, angle and jump height. The game itself does not change: movement, collisions, doors, combat, the HUD, the minimap and capture all stay in the raycaster's loop, and each frame copies the 3D picture into the same canvas. **Shading** becomes fog. `m=3d` in a shared link reopens it.
+
+It is an extra mode. The 2D raycaster stays the default and never loads three.js: the 3D code is a separate file (`mode3d.js`, three.js plus the vendored `scene-kit`), fetched the first time **3D** is pressed. Walls are one mesh per texture with hidden faces removed, and the materials are unlit, so it runs on phones.
 
 ## Orb race (bonus maps)
 

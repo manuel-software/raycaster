@@ -106,17 +106,19 @@
     body[data-mode="quest"] #use { right: calc(var(--pad-r) + 8px); bottom: calc(var(--pad-b) + 96px); width: 56px; height: 56px; }
   }
   @media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } } /* iOS zooms on fields under 16px */
+  #view3d { position: fixed; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 </style>
 </head>
 <body>
 <canvas aria-label="cub3D first-person view" tabindex="0"></canvas>
+<div id="view3d" aria-hidden="true"></div>
 <div id="hud">
   <div class="bar" role="group" aria-label="Map" data-maps></div>
   <div class="bar" role="group" aria-label="View">
     <button data-minimap title="Minimap (m)">Minimap</button><button data-shade title="Distance shading (f)">Shading</button><button data-reset title="Back to the start (r)">Reset</button>
   </div>
   <div class="bar" role="group" aria-label="Capture">
-    <button data-snap title="Save a 4K PNG (p)">Snapshot</button><button data-rec title="Record video (v)">Record</button><button data-share title="Share a link to this spot">Share</button>
+    <button data-snap title="Save a 4K PNG (p)">Snapshot</button><button data-rec title="Record video (v)">Record</button><button data-share title="Share a link to this spot">Share</button><button data-3d title="3D view of the same map (t)">3D</button>
   </div>
   <span class="info" data-info></span>
   <div id="quest" class="qhud" hidden aria-label="Quest">
@@ -146,7 +148,8 @@
     <li>On a phone: joystick to walk, drag the view to turn, Use for doors</li>
     <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pick a map, <kbd>r</kbd> back to the start</li>
     <li><b>Quest</b>: open every door, then the exit. Click or <kbd>J</kbd> attack, <kbd>Space</kbd> jump, <kbd>Q</kbd> dodge, <kbd>E</kbd> use, <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> fists, sword, gun</li>
-    <li><kbd>m</kbd> minimap, <kbd>f</kbd> distance shading</li>
+    <li><kbd>m</kbd> minimap, <kbd>f</kbd> distance shading (a torch in 3D)</li>
+    <li><kbd>t</kbd> 3D view of the same map and game</li>
     <li><kbd>p</kbd> save a 4K PNG, <kbd>v</kbd> start/stop video, Share sends a link to this spot</li>
   </ul>
   Drop your own <code>.cub</code> map (and its <code>.xpm</code> textures) on the page to play it. Invalid maps show the same kind of error as the C binary.

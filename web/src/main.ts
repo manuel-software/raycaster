@@ -2,6 +2,8 @@ import { CubError, FACES, parseCub, type CubMap, type Face } from "./cub";
 import { DR, HEIGHT, SIZE, WIDTH, cellAt, isWall, render, startAngle, trim, type Bonus, type Frame, type Player, type Sprite } from "./engine";
 import { parseXpm, type Texture } from "./xpm";
 import { createCaptureShare } from "./vendor/canvas-capture-share/index";
+import { loadScript } from "./vendor/scene-kit/load";
+import type { View3d } from "./mode3d";
 import { MAPS, TEXTURES } from "./assets.gen";
 import { Quest, type Weapon } from "./game/quest";
 
@@ -211,11 +213,53 @@ export function start(ui: Ui): void {
     return { door: cached("door.xpm"), sprite: cached(`sprite_${n}.xpm`), sprites: orbs };
   }
 
+  // 3D view: dist/mode3d.js is loaded the first time "3D" is pressed. The game,
+  // HUD, minimap and capture stay here; the 3D canvas is copied into this one.
+  let view3d: View3d | null = null;
+  let loading3d = false;
+  const host3d = document.querySelector<HTMLElement>("#view3d")!;
+  const btn3d = ui.hud.querySelector<HTMLButtonElement>("[data-3d]")!;
+
+  async function set3d(on: boolean): Promise<void> {
+    if (on === !!view3d || loading3d) return;
+
+    if (!on && view3d) {
+      view3d.dispose();
+      view3d = null;
+      btn3d.setAttribute("aria-pressed", "false");
+      return;
+    }
+
+    loading3d = true;
+    btn3d.setAttribute("aria-busy", "true");
+
+    try {
+      await loadScript("mode3d.js");
+      view3d = window.cub3d3d!.mount(host3d);
+      btn3d.setAttribute("aria-pressed", "true");
+    } catch (e) {
+      btn3d.disabled = true;
+      btn3d.title = `3D needs WebGL 2 (${String(e)})`;
+    } finally {
+      loading3d = false;
+      btn3d.removeAttribute("aria-busy");
+      canvas.focus();
+    }
+  }
+
   function draw(): void {
-    frame = render(pixels, map, player, tex, shade, bonus());
-    bctx.putImageData(image, 0, 0);
+    const b = bonus();
+    frame = render(pixels, map, player, tex, shade, b);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(buffer, 0, 0, canvas.width, canvas.height);
+
+    if (view3d) {
+      view3d.draw({ map, player, tex, shade, door: b?.door, sprite: b?.sprite, sprites: b?.sprites ?? [], cells: b?.cells }, canvas.width, canvas.height);
+      ctx.drawImage(view3d.canvas, 0, 0, canvas.width, canvas.height);
+    } else {
+      bctx.putImageData(image, 0, 0);
+      ctx.drawImage(buffer, 0, 0, canvas.width, canvas.height);
+    }
+
     const k = canvas.width / WIDTH;
     if (quest) { ctx.save(); ctx.scale(k, k); quest.overlay(ctx, WIDTH, HEIGHT, performance.now(), !!(input.fwd || input.side)); ctx.restore(); }
     if (minimap) { ctx.save(); ctx.scale(k, k); drawMinimap(); ctx.restore(); }
@@ -360,7 +404,7 @@ export function start(ui: Ui): void {
     share: () => {
       if (quest) return { title: "cub3D quest", text: quest.share(), url: `${location.origin}${location.pathname}#quest=${quest.level}` };
       const v = `x=${Math.round(player.x)}&y=${Math.round(player.y)}&a=${player.angle.toFixed(3)}`;
-      const url = `${location.origin}${location.pathname}#map=${encodeURIComponent(mapName)}&${v}`;
+      const url = `${location.origin}${location.pathname}#map=${encodeURIComponent(mapName)}&${v}${view3d ? "&m=3d" : ""}`;
       const text = finishedIn
         ? `I collected all ${total} orbs in ${seconds(finishedIn)} s. Beat that:`
         : `Walking ${slug(mapName)} in a raycaster built from scratch`;
@@ -380,6 +424,7 @@ export function start(ui: Ui): void {
       case "KeyR": reset(); break;
       case "KeyM": minimap = !minimap; break;
       case "KeyF": shade = !shade; break;
+      case "KeyT": void set3d(!view3d); break;
       case "KeyP": void capture.snapshot(); break;
       case "KeyV": capture.toggleRecording(); break;
       case "Space": case "KeyE": useDoor(); break;
@@ -457,6 +502,7 @@ export function start(ui: Ui): void {
   ui.hud.querySelector("[data-minimap]")!.addEventListener("click", () => { minimap = !minimap; syncToggles(); canvas.focus(); });
   ui.hud.querySelector("[data-shade]")!.addEventListener("click", () => { shade = !shade; syncToggles(); canvas.focus(); });
   ui.hud.querySelector("[data-reset]")!.addEventListener("click", () => { reset(); canvas.focus(); });
+  btn3d.addEventListener("click", () => { void set3d(!view3d); });
 
   // Drop your own .cub (and its .xpm textures) on the page
   addEventListener("dragover", (e) => e.preventDefault());
@@ -499,10 +545,13 @@ export function start(ui: Ui): void {
   canvas.focus();
   requestAnimationFrame(loop);
 
+  if (hash.get("m") === "3d") void set3d(true);
+
   // For tests: expose a tiny read-only probe.
   (globalThis as Record<string, unknown>).__cub3d = {
     get map() { return mapName; },
     get player() { return { ...player }; },
+    get view3d() { return !!view3d; },
     get orbs() { return { left: orbs.length, total, done: finishedIn > 0 }; },
     cell: (x: number, y: number) => map.grid[y][x],
     fov: DR * WIDTH,

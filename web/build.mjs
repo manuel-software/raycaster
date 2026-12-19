@@ -30,6 +30,8 @@ execFileSync("npx", ["tsc", "--noEmit"], { stdio: "inherit" });
 mkdirSync("dist", { recursive: true });
 const out = await build({ entryPoints: ["src/boot.ts"], bundle: true, format: "iife", minify: true, write: false, target: "es2022" });
 const js = out.outputFiles[0].text.replace(/<\/script/g, "<\\/script");
+// The 3D view is its own file, fetched only when "3D" is pressed.
+await build({ entryPoints: ["src/mode3d.ts"], bundle: true, format: "iife", minify: true, legalComments: "none", target: "es2022", outfile: "dist/mode3d.js" });
 const html = readFileSync("index.template.html", "utf8")
   .replace("/*BUNDLE*/", () => js)
   .replaceAll("__VERSION__", version)
