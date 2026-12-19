@@ -11,7 +11,6 @@
 /* ************************************************************************** */
 
 #include "libft.h"
-#include <sys/resource.h>
 
 static char	*ft_straddc(char *s, char c)
 {
@@ -40,7 +39,7 @@ int	get_next_line(int fd, char **line)
 	int		nb;
 	char	c;
 
-	if (fd < 0 || fd >= RLIMIT_NOFILE || !line)
+	if (fd < 0 || !line)
 		return (-1);
 	*line = ft_strdup("");
 	if (!*line)
@@ -51,78 +50,8 @@ int	get_next_line(int fd, char **line)
 		if (nb <= 0 || c == '\n')
 			break ;
 		*line = ft_straddc(*line, c);
+		if (!*line)
+			return (-1);
 	}
 	return (nb);
 }
-
-/*
-static int	gnl_file(int fd, char **str, char *buf)
-{
-	ssize_t	size;
-	char	*tmp;
-
-	size = read(fd, buf, BUFFER_SIZE);
-	if (size < 1)
-		return (size);
-	buf[size] = '\0';
-	if (!str[fd])
-		str[fd] = ft_strdup(buf);
-	else
-	{
-		tmp = ft_strjoin(str[fd], buf);
-		free(str[fd]);
-		str[fd] = tmp;
-	}
-	if (!str[fd])
-		return (-1);
-	return (1);
-}
-
-static int	gnl_set_line(int fd, char **str, char **line, char *end)
-{
-	char	*tmp;
-
-	if (end)
-	{
-		tmp = ft_strdup(end + 1);
-		*end = '\0';
-		*line = ft_strdup(str[fd]);
-		free(str[fd]);
-		str[fd] = tmp;
-		return (1);
-	}
-	else if (str[fd])
-	{
-		*line = ft_strdup(str[fd]);
-		free(str[fd]);
-		str[fd] = NULL;
-	}
-	else
-		*line = ft_strdup("\0");
-	return (0);
-}
-
-int	get_next_line(int fd, char **line)
-{
-	static char	*str[OPEN_MAX];
-	int			status;
-	char		*buf;
-	char		*end;
-
-	if (!line || BUFFER_SIZE < 1 || fd < 0 || fd > OPEN_MAX)
-		return (-1);
-	buf = (char *)malloc(sizeof(*buf) * (BUFFER_SIZE + 1));
-	if (!buf)
-		return (-1);
-	status = 1;
-	while (!ft_strchr(str[fd], '\n') && status == 1)
-		status = gnl_file(fd, str, buf);
-	free(buf);
-	if (status != -1)
-	{
-		end = ft_strchr(str[fd], '\n');
-		status = gnl_set_line(fd, str, line, end);
-	}
-	return (status);
-}
-*/

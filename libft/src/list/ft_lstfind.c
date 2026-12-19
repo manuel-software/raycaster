@@ -1,34 +1,24 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_isnumber.c                                      :+:      :+:    :+:   */
+/*   ft_lstfind.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: msousa <msousa@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2021/11/18 13:48:55 by msousa            #+#    #+#             */
-/*   Updated: 2022/02/10 18:55:57 by msousa           ###   ########.fr       */
+/*   Created: 2022/01/07 14:23:06 by msousa            #+#    #+#             */
+/*   Updated: 2022/01/07 14:24:03 by msousa           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 
-t_bool	ft_isnumber(char *str)
+t_list	*ft_lstfind(t_list *list, void *data, int (*cmp)(void *, void *))
 {
-	if (*str == '-')
-		str++;
-	return (ft_isnumber_u(str));
+	while (list)
+	{
+		if (cmp(list->content, data))
+			break ;
+		list = list->next;
+	}
+	return (list);
 }
-
-/*
-#include <stdio.h>
-#include <stdlib.h>
-
-int	main(int argc, char *argv[])
-{
-	if (argc == 2)
-    printf("%s : %d\n", argv[1], ft_isnumber(argv[1]));
-	else
-		printf("Error: requires 1 argument.\n");
-	return (0);
-}
-*/

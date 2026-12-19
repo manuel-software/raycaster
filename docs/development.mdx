@@ -16,6 +16,7 @@ Run `make help` for this list.
 | `make docker` / `make docker-shots` | Build and test, or render the images, inside `ghcr.io/mlrcbsousa/minilibx` |
 | `make docs` / `make docs-serve` | Build / live-preview this site |
 | `make style` | Run `norminette` on `src/`, `include/`, `libft/` |
+| `make libft-sync V=x.y.z` | Update the vendored [libft](https://github.com/mlrcbsousa/libft), pinned in `libft.lock`; never edit `libft/` by hand |
 | `make debug` | Rebuild with `-g -fsanitize=address -DDEBUG_MODE` |
 | `make clean` / `fclean` / `re` | Remove objects / everything incl. `mlx/` / rebuild |
 

@@ -99,13 +99,17 @@ help:
 					@echo "make docs        build the docs site (Fumadocs) + demo into site/"
 					@echo "make e2e         Playwright tests against the built site/"
 					@echo "make docs-serve  preview the docs site at http://localhost:3000/cub3d/"
+					@echo "make libft-sync V=x  vendor libft release x (never edit libft/ by hand)"
 					@echo "make clean | fclean | re"
+
+libft-sync:
+					sh libft/sync.sh ${V}
 
 run:			${NAME}
 					./${NAME} ${MAP}
 
 style:
-					-norminette $$( find src include libft -type f \( -name "*.c" -or -name "*.h" \) )
+					-norminette $$( find src include libft/src libft/include -type f \( -name "*.c" -or -name "*.h" \) )
 
 test:			${NAME}
 					./test/main.sh ./${NAME}
@@ -160,4 +164,4 @@ debug:		clean
 debug:		all
 
 .PHONY : 	all clean fclean re bonus run-bonus test-bonus help run style test screenshot docs \
-					docs-serve check debug docker docker-shots screenshots web e2e
+					docs-serve check debug docker docker-shots screenshots web e2e libft-sync
