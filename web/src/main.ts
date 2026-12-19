@@ -2,6 +2,7 @@ import { CubError, FACES, parseCub, type CubMap, type Face } from "./cub";
 import { DR, HEIGHT, SIZE, WIDTH, cellAt, isWall, render, startAngle, trim, type Bonus, type Frame, type Player, type Sprite } from "./engine";
 import { parseXpm, type Texture } from "./xpm";
 import { createCaptureShare } from "./vendor/canvas-capture-share/index";
+import { loadScript } from "./vendor/scene-kit/load";
 import { MAPS, TEXTURES } from "./assets.gen";
 import { Quest, type Weapon } from "./game/quest";
 
@@ -382,6 +383,7 @@ export function start(ui: Ui): void {
       case "KeyF": shade = !shade; break;
       case "KeyP": void capture.snapshot(); break;
       case "KeyV": capture.toggleRecording(); break;
+      case "KeyG": void cycle3d(); break;
       case "Space": case "KeyE": useDoor(); break;
       default: if (/^Digit[1-9]$/.test(e.code)) { const n = Object.keys(mapText)[Number(e.code[5]) - 1]; if (n) load(n); }
     }
@@ -446,6 +448,43 @@ export function start(ui: Ui): void {
   ui.stick.addEventListener("pointercancel", endStick);
   ui.use.addEventListener("click", () => { useDoor(); });
 
+  // 3D view: an extra option, fetched on first use (view3d.js), drawn on a
+  // canvas over the raycaster that ignores input, so every control still works.
+  type View3D = { overview(on: boolean): void; readonly isOverview: boolean; world(w: unknown): void; frame(p: Player, orbs: { x: number; y: number }[], foes?: { x: number; y: number }[]): void; dispose(): void };
+  let view3d: View3D | null = null;
+  // created on first use, so the page holds one canvas until 3D is asked for
+  let canvas3d!: HTMLElement;
+  const btn3d = ui.hud.querySelector<HTMLButtonElement>("[data-view3d]")!;
+  const load3d = () => loadScript("view3d.js");
+  async function setView3d(on: boolean): Promise<void> {
+    if (on && !view3d) {
+      btn3d.disabled = true;
+      try { await load3d(); } catch { btn3d.disabled = false; return; }
+      canvas3d ??= Object.assign(document.createElement("div"), { id: "view3d" });
+      canvas3d.setAttribute("aria-hidden", "true");
+      canvas.after(canvas3d);
+      canvas3d.hidden = false;
+      view3d = (globalThis as unknown as { cub3d3d: { mount(c: HTMLElement): View3D | null } }).cub3d3d.mount(canvas3d);
+      btn3d.disabled = false;
+      if (!view3d) { canvas3d.hidden = true; btn3d.hidden = true; return; }
+    } else if (!on && view3d) { view3d.dispose(); view3d = null; }
+    if (canvas3d) canvas3d.hidden = !view3d;
+    syncView3d();
+  }
+  function syncView3d(): void {
+    btn3d.setAttribute("aria-pressed", String(!!view3d));
+    btn3d.textContent = !view3d ? "3D" : view3d.isOverview ? "Map 3D" : "3D";
+    document.body.dataset.view = !view3d ? "2d" : view3d.isOverview ? "overview" : "3d";
+  }
+  function frame3d(): void {
+    if (!view3d) return;
+    const door = map.bonus || quest ? cached("door.xpm") : undefined;
+    view3d.world({ grid: map.grid, floor: map.floor, ceiling: map.ceiling, tex, door, exit: quest ? quest.exitTexture() : undefined });
+    const foes = quest ? quest.enemies.map((e) => ({ x: e.x, y: e.y })) : [];
+    const things = quest ? quest.items.map((i) => ({ x: i.x, y: i.y })) : orbs;
+    view3d.frame(player, things, foes);
+  }
+
   // Toolbar
   const syncToggles = () => {
     ui.hud.querySelector("[data-minimap]")!.setAttribute("aria-pressed", String(minimap));
@@ -457,6 +496,13 @@ export function start(ui: Ui): void {
   ui.hud.querySelector("[data-minimap]")!.addEventListener("click", () => { minimap = !minimap; syncToggles(); canvas.focus(); });
   ui.hud.querySelector("[data-shade]")!.addEventListener("click", () => { shade = !shade; syncToggles(); canvas.focus(); });
   ui.hud.querySelector("[data-reset]")!.addEventListener("click", () => { reset(); canvas.focus(); });
+  // 3D button cycles: raycaster -> 3D first person -> 3D overview -> raycaster
+  const cycle3d = async () => {
+    if (!view3d) await setView3d(true);
+    else if (!view3d.isOverview) { view3d.overview(true); canvas3d.style.pointerEvents = "auto"; syncView3d(); }
+    else { canvas3d.style.pointerEvents = ""; await setView3d(false); }
+  };
+  ui.hud.querySelector("[data-view3d]")!.addEventListener("click", () => { void cycle3d(); canvas.focus(); });
 
   // Drop your own .cub (and its .xpm textures) on the page
   addEventListener("dragover", (e) => e.preventDefault());
@@ -479,7 +525,7 @@ export function start(ui: Ui): void {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     fps = fps * 0.9 + (dt > 0 ? 1 / dt : 0) * 0.1;
-    if (map) { update(dt); draw(); status(); questHud(); }
+    if (map) { update(dt); if (view3d) frame3d(); else draw(); status(); questHud(); }
     ui.info.textContent = map
       ? `${mapName}  x ${(player.x / SIZE).toFixed(1)}  y ${(player.y / SIZE).toFixed(1)}  ${Math.round((player.angle * 180) / Math.PI)}°  ${Math.round(fps)} fps`
       : "";
@@ -504,6 +550,8 @@ export function start(ui: Ui): void {
     get map() { return mapName; },
     get player() { return { ...player }; },
     get orbs() { return { left: orbs.length, total, done: finishedIn > 0 }; },
+    view3d: (on: boolean) => setView3d(on),
+    overview3d: () => { if (view3d && !view3d.isOverview) void cycle3d(); },
     cell: (x: number, y: number) => map.grid[y][x],
     fov: DR * WIDTH,
     load,
