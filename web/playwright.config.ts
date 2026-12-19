@@ -16,7 +16,7 @@ export default defineConfig({
     baseURL: live ?? `http://localhost:8000${base}/`,
     trace: "off",
     // SwiftShader gives headless Chromium WebGL for the 3D view tests.
-    launchOptions: { args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) },
+    launchOptions: { args: ["--enable-unsafe-swiftshader"], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
