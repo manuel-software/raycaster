@@ -2,6 +2,7 @@ import { CubError, FACES, parseCub, type CubMap, type Face } from "./cub";
 import { DR, HEIGHT, SIZE, WIDTH, cellAt, isWall, render, startAngle, trim, type Bonus, type Frame, type Player, type Sprite } from "./engine";
 import { parseXpm, type Texture } from "./xpm";
 import { createCaptureShare } from "./vendor/canvas-capture-share/index";
+import { loadScript } from "./vendor/scene-kit/load";
 import { MAPS, TEXTURES } from "./assets.gen";
 import { Quest, type Weapon } from "./game/quest";
 
@@ -452,23 +453,18 @@ export function start(ui: Ui): void {
   type View3D = { overview(on: boolean): void; readonly isOverview: boolean; world(w: unknown): void; frame(p: Player, orbs: { x: number; y: number }[], foes?: { x: number; y: number }[]): void; dispose(): void };
   let view3d: View3D | null = null;
   // created on first use, so the page holds one canvas until 3D is asked for
-  let canvas3d!: HTMLCanvasElement;
+  let canvas3d!: HTMLElement;
   const btn3d = ui.hud.querySelector<HTMLButtonElement>("[data-view3d]")!;
-  const load3d = () => new Promise<void>((ok, fail) => {
-    if ((globalThis as { cub3d3d?: unknown }).cub3d3d) return ok();
-    const s = Object.assign(document.createElement("script"), { src: "view3d.js" });
-    s.onload = () => ok(); s.onerror = () => fail(new Error("3D view failed to load"));
-    document.head.append(s);
-  });
+  const load3d = () => loadScript("view3d.js");
   async function setView3d(on: boolean): Promise<void> {
     if (on && !view3d) {
       btn3d.disabled = true;
       try { await load3d(); } catch { btn3d.disabled = false; return; }
-      canvas3d ??= Object.assign(document.createElement("canvas"), { id: "view3d" });
+      canvas3d ??= Object.assign(document.createElement("div"), { id: "view3d" });
       canvas3d.setAttribute("aria-hidden", "true");
       canvas.after(canvas3d);
       canvas3d.hidden = false;
-      view3d = (globalThis as unknown as { cub3d3d: { mount(c: HTMLCanvasElement): View3D | null } }).cub3d3d.mount(canvas3d);
+      view3d = (globalThis as unknown as { cub3d3d: { mount(c: HTMLElement): View3D | null } }).cub3d3d.mount(canvas3d);
       btn3d.disabled = false;
       if (!view3d) { canvas3d.hidden = true; btn3d.hidden = true; return; }
     } else if (!on && view3d) { view3d.dispose(); view3d = null; }

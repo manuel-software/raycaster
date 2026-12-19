@@ -3,7 +3,7 @@
 // the raycaster does; closed doors are panels; orbs glow; the player carries a
 // torch. Loaded only when 3D is pressed. Built in code: no files, no network.
 import * as THREE from "three";
-import { createStage, webglAvailable } from "./vendor/scene-kit/index";
+import { createKit, webglAvailable, type Kit } from "./vendor/scene-kit/index";
 import type { Texture } from "./xpm";
 
 export type Face = "NO" | "SO" | "WE" | "EA";
@@ -57,10 +57,20 @@ function walls(grid: string[]): Record<Face, THREE.BufferGeometry> {
   return out;
 }
 
-export function mount(canvas: HTMLCanvasElement) {
+function aim(kit: Kit, centre: THREE.Vector3, radius: number, dir: THREE.Vector3) {
+  const c = kit.camera, v = (c.fov * Math.PI) / 360, h = Math.atan(Math.tan(v) * c.aspect);
+  const dist = (radius * 1.05) / Math.sin(Math.min(v, h));
+  c.position.copy(centre).add(dir.clone().normalize().multiplyScalar(dist));
+  c.lookAt(centre);
+  kit.controls?.target.copy(centre);
+  kit.controls?.update();
+}
+
+export function mount(host: HTMLElement) {
   if (!webglAvailable()) return null;
-  const stage = createStage({ canvas, background: 0x000000, fov: 60 });
+  const stage = createKit({ host, background: 0x000000, fov: 60, orbit: { target: new THREE.Vector3(), minDistance: 2, maxDistance: 80 } });
   stage.controls!.enabled = false; // first person: the game moves the camera
+  const low = !stage.budget.antialias;
   let overview = false;
   let centre = new THREE.Vector3(), radius = 5;
   let ceilingMesh: THREE.Mesh | null = null;
@@ -117,7 +127,7 @@ export function mount(canvas: HTMLCanvasElement) {
     }
     fogColor = new THREE.Color(w.ceiling).multiplyScalar(0.25);
     scene.background = fogColor;
-    scene.fog = new THREE.Fog(fogColor, 1.5, stage.quality === "low" ? 7 : 11);
+    scene.fog = new THREE.Fog(fogColor, 1.5, low ? 7 : 11);
   }
 
   // Overview: the whole level from above, ceiling off, drag to turn, pinch to zoom.
@@ -128,7 +138,7 @@ export function mount(canvas: HTMLCanvasElement) {
     hemi.intensity = on ? 1.4 : 0.35;
     stage.controls!.enabled = on;
     scene.fog = on ? null : (scene.fog ?? null);
-    if (on) { stage.frame(centre, radius, new THREE.Vector3(0.35, 1.3, 1)); }
+    if (on) { camera.fov = 50; camera.updateProjectionMatrix(); aim(stage, centre, radius, new THREE.Vector3(0.35, 1.3, 1)); }
     else { camera.up.set(0, 1, 0); key = ""; }
   }
 
@@ -137,8 +147,6 @@ export function mount(canvas: HTMLCanvasElement) {
     list.forEach((m, i) => (m.visible = i < n));
   }
 
-  let t = 0;
-  stage.onFrame((dt) => { t += dt; orbs.forEach((o, i) => { o.position.y = 0.45 + Math.sin(t * 2 + i) * 0.05; o.rotation.y += dt; }); });
 
   return {
     world,
@@ -151,11 +159,12 @@ export function mount(canvas: HTMLCanvasElement) {
         // the raycaster's 60° is horizontal: keep it on any screen shape
         const v = (2 * Math.atan(Math.tan(Math.PI / 6) / camera.aspect) * 180) / Math.PI;
         if (Math.abs(camera.fov - v) > 0.01) { camera.fov = v; camera.updateProjectionMatrix(); }
-      } else if (camera.fov !== 50) { camera.fov = 50; camera.updateProjectionMatrix(); stage.frame(centre, radius, new THREE.Vector3(0.35, 1.3, 1)); }
+      }
       torch.position.set(x, eye + 0.1, z);
       pool(orbs, orbList.length, orbGeo, orbMat);
-      orbList.forEach((o, i) => orbs[i].position.set(o.x / TILE, orbs[i].position.y || 0.45, o.y / TILE));
-      const lights = Math.min(orbList.length, stage.quality === "low" ? 0 : 3);
+      const t = performance.now() / 1000;
+      orbList.forEach((o, i) => { orbs[i].position.set(o.x / TILE, 0.45 + Math.sin(t * 2 + i) * 0.05, o.y / TILE); orbs[i].rotation.y = t + i; });
+      const lights = Math.min(orbList.length, low ? 0 : 3);
       while (orbLights.length < lights) { const l = new THREE.PointLight(0xffc040, 0.8, 2.5); scene.add(l); orbLights.push(l); }
       orbLights.forEach((l, i) => { l.visible = i < lights; if (i < lights) l.position.set(orbList[i].x / TILE, 0.5, orbList[i].y / TILE); });
       pool(foes, foeList.length, foeGeo, foeMat);
@@ -164,7 +173,7 @@ export function mount(canvas: HTMLCanvasElement) {
     },
     overview: (on: boolean) => setOverview(on),
     get isOverview() { return overview; },
-    renderNow: () => stage.renderNow(),
+    renderNow: () => stage.render(),
     dispose() { textures.forEach((d) => d.dispose()); stage.dispose(); },
   };
 }

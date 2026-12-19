@@ -36,7 +36,7 @@
     --pad-t: max(10px, env(safe-area-inset-top)); --pad-r: max(10px, env(safe-area-inset-right));
     --pad-b: max(10px, env(safe-area-inset-bottom)); --pad-l: max(10px, env(safe-area-inset-left)); }
   html, body { margin: 0; height: 100%; background: #0b0a10; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
-  #view3d { position: fixed; inset: 0; width: 100vw; height: 100dvh; pointer-events: none; image-rendering: auto; }
+  #view3d { position: fixed; inset: 0; width: 100vw; height: 100dvh; pointer-events: none; }
   #view3d[hidden] { display: none; }
   canvas { outline: none; display: block; width: 100vw; height: 100dvh; object-fit: contain; touch-action: none; cursor: crosshair; image-rendering: pixelated; }
   #hud { position: fixed; left: var(--pad-l); top: var(--pad-t); right: var(--pad-r); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: none; }
