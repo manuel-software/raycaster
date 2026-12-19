@@ -36,6 +36,34 @@ A frame of the example map matches the C screenshot pixel for pixel, apart from 
 | Share | Send a link that reopens the same map, spot and direction (system share sheet, or WhatsApp, X, Bluesky, LinkedIn, Facebook, Reddit and Copy link) |
 | `r` | Back to the start |
 
+## Quest: generated levels
+
+Press **Quest** (or open [`demo/#quest=1`](../demo/#quest=1)) for a game built on the same raycaster.
+
+![Quest mode: a grunt, a spitter and a health pack](assets/web-quest.png)
+
+- **Goal**: open every door on the level, then use the exit (a red gate that turns green once the last door is open).
+- **Levels are generated** from the level number, so level 7 is the same for everyone and a shared `#quest=7` link opens it. Each level is bigger, with more doors and more, tougher, faster enemies.
+- **Enemies**: grunts chase and swing, spitters keep their distance and spit slime that rolls along the floor, brutes (level 4 on) hit hard. They chase you by sight, then follow a path through open doors. Closed doors stop them.
+- **Fight**: fists, then a sword (found in the first room), then a gun with ammo (found in a far room). Enemies sometimes drop health or ammo.
+- **Move**: jump over slime, dodge through a swing (a short dash with a moment of safety), back off when an enemy winds up.
+- **Items**: health packs (+35), shields (+25 armour, which takes two thirds of each hit), ammo.
+- **Progress** stays in the browser: the Quest button reopens your furthest level, and each level keeps your best time. Share after clearing a level and the message carries your time.
+
+| Key | Quest action |
+| --- | --- |
+| Click or `J` / `Enter` | Attack |
+| `Space` | Jump |
+| `Q` | Dodge |
+| `E` | Open a door, use the exit |
+| `1` `2` `3`, `X` | Fists, sword, gun; next weapon |
+| `r` | Restart the level |
+| Phone | Joystick to walk, drag to turn, Attack, Jump, Dodge, Use and Swap buttons |
+
+![Quest mode on a phone, in landscape](assets/web-quest-mobile.png)
+
+Levels come from the shared `grid-dungeon` library (vendored in `web/src/vendor/`): seeded rooms and corridors, doors in doorways, the exit on the far room's wall, plus breadth-first paths and line of sight for the enemies.
+
 ## Orb race (bonus maps)
 
 The bonus maps (`bonus`, `bonus_door`) use the [bonus build](../bonus/)'s doors and animated sprites. In the browser each sprite is an orb to collect. The clock starts on your first step and stops on the last orb; your best time per map stays in the browser. Share after a run and the message carries your time.

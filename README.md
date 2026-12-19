@@ -3,6 +3,7 @@
 <p align="center">
   A first-person raycasting engine written from scratch in C with MiniLibX.<br>
   <a href="https://mlrcbsousa.github.io/cub3d/demo/"><b>Play in the browser</b></a> ·
+  <a href="https://mlrcbsousa.github.io/cub3d/demo/#quest=1"><b>Play the quest</b></a> ·
   <a href="https://mlrcbsousa.github.io/cub3d/"><b>Docs site</b></a> ·
   <a href="https://mlrcbsousa.github.io/cub3d/usage/">Usage</a> ·
   <a href="https://mlrcbsousa.github.io/cub3d/architecture/">Architecture</a>
