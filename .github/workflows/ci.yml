@@ -13,7 +13,7 @@ jobs:
   build:
     name: Build and test
     runs-on: ubuntu-latest
-    # MiniLibX, X11 headers, Xvfb, ImageMagick and norminette come prebuilt.
+    # MiniLibX, X11 headers, Xvfb and ImageMagick come prebuilt.
     # Source: github.com/mlrcbsousa/42-pipeline/tree/main/docker/minilibx
     container: ghcr.io/mlrcbsousa/minilibx:latest
     env:
@@ -44,9 +44,6 @@ jobs:
 
       - name: Bonus tests
         run: make test-bonus MLX_DIR=$MLX_DIR
-
-      - name: Norminette
-        run: norminette src include libft/src libft/include
 
       - name: Render screenshot and demo GIF
         run: make screenshots MLX_DIR=$MLX_DIR

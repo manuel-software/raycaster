@@ -1,6 +1,6 @@
 {
-  "name": "cub3D in the browser",
-  "short_name": "cub3D",
+  "name": "Raycaster in the browser",
+  "short_name": "Raycaster",
   "start_url": "./demo/",
   "scope": "./",
   "display": "fullscreen",

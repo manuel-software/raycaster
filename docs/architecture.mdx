@@ -3,7 +3,7 @@ title: Architecture
 description: How the parser, the raycaster and the renderer fit together.
 ---
 
-cub3D is one C binary with no runtime dependencies beyond X11 (or Cocoa on macOS) and
+The raycaster is one C binary with no runtime dependencies beyond X11 (or Cocoa on macOS) and
 MiniLibX. Think of it like a flip-book: the parser draws the map once, and after that every
 keypress just asks the renderer to redraw the page from the player's new spot.
 
@@ -73,7 +73,7 @@ wall slice.
 | Debug | `test.c`, `helpers.c` | `print_*` dumps for development; error and usage output |
 
 Headers live in `include/` (`cub3d.h` for the app, `ft_mlx.h` for key codes per platform,
-`ft_point.h`, `ft_vector.h`). `libft/` is a vendored copy of [libft](https://github.com/mlrcbsousa/libft) 2 (pinned in `libft.lock`), built as a
+`ft_point.h`, `ft_vector.h`). `libft/` is a vendored copy of [c-stdlib](https://github.com/mlrcbsousa/c-stdlib) 2 (pinned in `libft.lock`), built as a
 static archive.
 
 ## Main types

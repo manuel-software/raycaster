@@ -1,7 +1,7 @@
 [
   {
     "out": "../docs/assets/og.jpg",
-    "path": "cub3d",
+    "path": "raycaster",
     "title": [
       "A 3D maze",
       "from 1,200 rays."
@@ -12,7 +12,7 @@
   },
   {
     "out": "../docs/assets/og-demo.jpg",
-    "path": "cub3d/demo",
+    "path": "raycaster/demo",
     "title": [
       "Fight through",
       "endless mazes."

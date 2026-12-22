@@ -92,7 +92,7 @@ test.describe("browser demo", () => {
     expect(size).toEqual([3840, 2560]);
     const download = page.waitForEvent("download");
     await sheet.getByTestId("save-file").click();
-    expect((await download).suggestedFilename()).toMatch(/^cub3d-example-.*\.png$/);
+    expect((await download).suggestedFilename()).toMatch(/^raycaster-example-.*\.png$/);
     await expect(sheet.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /wa\.me/);
   });
 

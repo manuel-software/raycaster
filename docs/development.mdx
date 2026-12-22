@@ -15,8 +15,7 @@ Run `make help` for this list.
 | `make screenshots [MAP=…]` | Render `docs/assets/screenshot.png` and `demo.gif` headless with `mlx-shot` |
 | `make docker` / `make docker-shots` | Build and test, or render the images, inside `ghcr.io/mlrcbsousa/minilibx` |
 | `make docs` / `make docs-serve` | Build / live-preview this site |
-| `make style` | Run `norminette` on `src/`, `include/`, `libft/` |
-| `make libft-sync V=x.y.z` | Update the vendored [libft](https://github.com/mlrcbsousa/libft), pinned in `libft.lock`; never edit `libft/` by hand |
+| `make libft-sync V=x.y.z` | Update the vendored [c-stdlib](https://github.com/mlrcbsousa/c-stdlib), pinned in `libft.lock`; never edit `libft/` by hand |
 | `make debug` | Rebuild with `-g -fsanitize=address -DDEBUG_MODE` |
 | `make clean` / `fclean` / `re` | Remove objects / everything incl. `mlx/` / rebuild |
 
@@ -61,7 +60,7 @@ copies them, `docs/assets/` and the browser demo into the app before each build.
 (name, base path, public URL, preview card) live in `website/site.config.ts`.
 
 ```bash
-make docs-serve   # http://localhost:3000/cub3d/, reloads on save
+make docs-serve   # http://localhost:3000/raycaster/, reloads on save
 make docs         # static export into site/ (docs at /, demo at /demo/)
 ```
 
@@ -87,13 +86,13 @@ make docs   # builds web/ and copies it to site/demo/
 make e2e    # Playwright: docs pages and demo, against site/ on :8000
 ```
 
-To test the live site instead: `cd web && SITE_URL=https://mlrcbsousa.github.io/cub3d/ npx playwright test`.
+To test the live site instead: `cd web && SITE_URL=https://mlrcbsousa.github.io/raycaster/ npx playwright test`.
 
 ## CI
 
 | Workflow | Runs on | Steps |
 |----------|---------|-------|
-| `ci.yml` | every push and PR | build, no-relink check, `make test`, headless render smoke test, norminette |
+| `ci.yml` | every push and PR | build, no-relink check, `make test`, headless render smoke test |
 | `pages.yml` | every push to `main` and every PR | `make docs` (Fumadocs + browser demo), Playwright on the built site; on `main`: deploy to Pages, then Playwright on the live site with a version check |
 
 ## Git workflow

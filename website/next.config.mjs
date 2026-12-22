@@ -1,7 +1,7 @@
 import { createMDX } from "fumadocs-mdx/next";
 
 const withMDX = createMDX();
-const basePath = process.env.DOCS_BASE_PATH ?? "/cub3d";
+const basePath = process.env.DOCS_BASE_PATH ?? "/raycaster";
 
 /** @type {import('next').NextConfig} */
 const config = {
