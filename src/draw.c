@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 void	my_mlx_pixel_put(t_image *data, int x, int y, int color)
 {

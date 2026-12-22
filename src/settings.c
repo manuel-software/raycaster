@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 t_settings	*settings_create(void)
 {

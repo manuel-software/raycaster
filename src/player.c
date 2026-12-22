@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 static double	get_initial_angle(char direction)
 {

@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 static t_bool	is_color_element(char *element)
 {

@@ -4,7 +4,7 @@
 // - a tab counts as 4 spaces (elements_convert_tab)
 // - every walkable cell needs 8 neighbours that exist and are not space
 //   (is_map_closed), and there is exactly one player.
-// Bonus maps (cub3D_bonus) may also use D (a closed door) and 2 (a sprite,
+// Bonus maps (raycaster_bonus) may also use D (a closed door) and 2 (a sprite,
 // collected as an orb in the browser game). Doors and sprites need the
 // same closed surroundings as floor.
 

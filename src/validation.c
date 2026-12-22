@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 t_bool	is_empty_line(char *line)
 {

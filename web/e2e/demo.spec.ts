@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 type Probe = { map: string; player: { x: number; y: number; angle: number } };
 const probe = (page: Page) => page.evaluate(() => {
-  const c = (globalThis as unknown as { __cub3d: Probe }).__cub3d;
+  const c = (globalThis as unknown as { __raycaster: Probe }).__raycaster;
   return { map: c.map, player: { ...c.player } };
 });
 
@@ -28,7 +28,7 @@ test.describe("browser demo", () => {
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     await page.goto("demo/");
     await expect(page.locator("canvas")).toBeVisible();
-    await page.waitForFunction(() => "__cub3d" in globalThis);
+    await page.waitForFunction(() => "__raycaster" in globalThis);
   });
   test.afterEach(() => expect(errors).toEqual([]));
 
@@ -69,7 +69,7 @@ test.describe("browser demo", () => {
     expect((await probe(page)).map).toBe("cube.cub");
     await expect(page).toHaveURL(/#map=cube\.cub$/);
     await page.reload();
-    await page.waitForFunction(() => "__cub3d" in globalThis);
+    await page.waitForFunction(() => "__raycaster" in globalThis);
     expect((await probe(page)).map).toBe("cube.cub");
   });
 
@@ -109,7 +109,7 @@ test.describe("browser demo", () => {
   test("a shared link reopens the same map, spot and direction", async ({ page }) => {
     await page.goto("demo/#map=bonus.cub&x=200&y=160&a=1.000");
     await page.reload(); // a hash-only change does not reload the page
-    await page.waitForFunction(() => "__cub3d" in globalThis);
+    await page.waitForFunction(() => "__raycaster" in globalThis);
     const s = await probe(page);
     expect(s.map).toBe("bonus.cub");
     expect(s.player).toEqual({ x: 200, y: 160, angle: 1 });
@@ -123,8 +123,8 @@ test.describe("browser demo", () => {
 
   test("bonus: Space opens a door and E closes it", async ({ page }) => {
     await page.getByRole("button", { name: "bonus_door", exact: true }).click();
-    await page.evaluate(() => (globalThis as any).__cub3d.place(9, 6, 0)); // facing the door at (10, 6)
-    const cell = () => page.evaluate(() => (globalThis as any).__cub3d.cell(10, 6));
+    await page.evaluate(() => (globalThis as any).__raycaster.place(9, 6, 0)); // facing the door at (10, 6)
+    const cell = () => page.evaluate(() => (globalThis as any).__raycaster.cell(10, 6));
     expect(await cell()).toBe("D");
     await page.locator("canvas").focus();
     await page.keyboard.press("Space");
@@ -138,13 +138,13 @@ test.describe("browser demo", () => {
     await expect(page.locator("#status")).toHaveText(/Orbs 0\/4/);
     // Orbs sit at (2,2), (11,2), (7,6), (14,6). Stand next to each and step in.
     for (const [x, y] of [[7, 6], [2, 2], [11, 2], [14, 6]]) {
-      await page.evaluate(([x, y]) => (globalThis as any).__cub3d.place(x - 1, y, 0), [x, y]);
+      await page.evaluate(([x, y]) => (globalThis as any).__raycaster.place(x - 1, y, 0), [x, y]);
       await page.locator("canvas").focus();
       await page.keyboard.down("KeyW");
       await page.waitForTimeout(450);
       await page.keyboard.up("KeyW");
     }
-    const o = await page.evaluate(() => (globalThis as any).__cub3d.orbs);
+    const o = await page.evaluate(() => (globalThis as any).__raycaster.orbs);
     expect(o).toEqual({ left: 0, total: 4, done: true });
     await expect(page.locator("#status")).toHaveText(/All 4 orbs in \d+\.\d s/);
   });
@@ -166,7 +166,7 @@ test.describe("browser demo", () => {
   test("touch: the joystick walks and Use opens doors @mobile", async ({ page, isMobile }) => {
     test.skip(!isMobile, "touch controls are shown on touch screens");
     await page.getByRole("button", { name: "bonus_door", exact: true }).click();
-    await page.evaluate(() => (globalThis as any).__cub3d.place(5, 6, 0));
+    await page.evaluate(() => (globalThis as any).__raycaster.place(5, 6, 0));
     const before = await probe(page);
     const stick = page.getByTestId("stick");
     await expect(stick).toBeVisible();
@@ -177,9 +177,9 @@ test.describe("browser demo", () => {
     await page.waitForTimeout(500);
     await stick.dispatchEvent("pointerup", { pointerId: 7, pointerType: "touch", clientX: cx, clientY: cy, isPrimary: true });
     expect((await probe(page)).player.x).toBeGreaterThan(before.player.x + 30); // forward = east
-    await page.evaluate(() => (globalThis as any).__cub3d.place(9, 6, 0));
+    await page.evaluate(() => (globalThis as any).__raycaster.place(9, 6, 0));
     await page.getByRole("button", { name: "Use" }).tap();
-    expect(await page.evaluate(() => (globalThis as any).__cub3d.cell(10, 6))).toBe("O");
+    expect(await page.evaluate(() => (globalThis as any).__raycaster.cell(10, 6))).toBe("O");
   });
 
   test("share falls back to links when the system share sheet is missing @mobile", async ({ page }) => {

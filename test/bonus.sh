@@ -3,10 +3,10 @@
 # sprites are bonus-only elements). The bonus binary must render them: the
 # minimap, a textured door and a see-through sprite, checked by pixel colour
 # on a virtual display (needs Xvfb and ImageMagick; skipped if absent).
-# Usage: test/bonus.sh [path/to/cub3D] [path/to/cub3D_bonus]
+# Usage: test/bonus.sh [path/to/raycaster] [path/to/raycaster_bonus]
 set -u
-BIN="${1:-./cub3D}"
-BONUS="${2:-./cub3D_bonus}"
+BIN="${1:-./raycaster}"
+BONUS="${2:-./raycaster_bonus}"
 pass=0
 fail=0
 

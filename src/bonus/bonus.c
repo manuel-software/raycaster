@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 // Bonus part: textures for the door and the animated sprite, mouse look and
 // a loop hook that animates sprites. Mandatory builds (BONUS 0) skip it.

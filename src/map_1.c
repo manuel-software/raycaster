@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 t_bool	check_all_sides(char **map, int x, int y)
 {

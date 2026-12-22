@@ -3,9 +3,9 @@
 # before a window is opened, so this part runs without a display. Then each
 # valid map must open and keep running on a virtual display (needs Xvfb;
 # skipped if absent, e.g. run `make docker`).
-# Usage: test/main.sh [path/to/cub3D]
+# Usage: test/main.sh [path/to/raycaster]
 set -u
-BIN="${1:-./cub3D}"
+BIN="${1:-./raycaster}"
 pass=0
 fail=0
 
@@ -32,11 +32,11 @@ expect_error "wrong extension" Makefile
 
 echo "Usage message"
 usage=$("$BIN" 2>&1 < /dev/null)
-if printf '%s' "$usage" | grep -q 'Usage: ./cub3D <map>'; then
-	printf '  \033[32mPASS\033[0m %-32s\n' "names the cub3D binary"
+if printf '%s' "$usage" | grep -q 'Usage: ./raycaster <map>'; then
+	printf '  \033[32mPASS\033[0m %-32s\n' "names the raycaster binary"
 	pass=$((pass + 1))
 else
-	printf '  \033[31mFAIL\033[0m %-32s got: %s\n' "names the cub3D binary" "$usage"
+	printf '  \033[31mFAIL\033[0m %-32s got: %s\n' "names the raycaster binary" "$usage"
 	fail=$((fail + 1))
 fi
 

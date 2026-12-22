@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 int	elements_size(t_element *elements)
 {

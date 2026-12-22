@@ -7,9 +7,9 @@ type State = {
   doors: number; opened: number; enemies: number; foes: number[]; items: string[]; z: number; safe: boolean;
   exit: Cell; doorCells: Cell[]; start: Cell; save: { unlocked: number; deepest: number }; kills: number;
 };
-const q = (page: Page) => page.evaluate(() => (globalThis as any).__cub3d.quest.state as State);
+const q = (page: Page) => page.evaluate(() => (globalThis as any).__raycaster.quest.state as State);
 const run = (page: Page, fn: string, ...args: unknown[]) =>
-  page.evaluate(([fn, args]) => (globalThis as any).__cub3d.quest[fn as string](...(args as unknown[])), [fn, args] as const);
+  page.evaluate(([fn, args]) => (globalThis as any).__raycaster.quest[fn as string](...(args as unknown[])), [fn, args] as const);
 const ANGLE: Record<string, number> = { "1,0": 0, "-1,0": Math.PI, "0,1": Math.PI / 2, "0,-1": (3 * Math.PI) / 2 };
 
 // Stand on the floor next to `c`, facing it, and press E.
@@ -17,7 +17,7 @@ async function use(page: Page, grid: string[], c: Cell) {
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const x = c.x - dx, y = c.y - dy;
     if (grid[y]?.[x] !== "0" && grid[y]?.[x] !== "O") continue;
-    await page.evaluate(([x, y, a]) => (globalThis as any).__cub3d.place(x, y, a), [x, y, ANGLE[`${dx},${dy}`]]);
+    await page.evaluate(([x, y, a]) => (globalThis as any).__raycaster.place(x, y, a), [x, y, ANGLE[`${dx},${dy}`]]);
     await page.keyboard.press("KeyE");
     return;
   }
@@ -27,8 +27,8 @@ async function use(page: Page, grid: string[], c: Cell) {
 async function open(page: Page, level: number, calm = true) {
   await page.goto(`demo/#quest=${level}`);
   await page.reload();
-  await page.waitForFunction(() => (globalThis as any).__cub3d?.quest.state);
-  if (calm) await page.evaluate(() => { (globalThis as any).__cub3d.quest.calm = true; });
+  await page.waitForFunction(() => (globalThis as any).__raycaster?.quest.state);
+  if (calm) await page.evaluate(() => { (globalThis as any).__raycaster.quest.calm = true; });
   await page.locator("canvas").focus();
 }
 
@@ -53,8 +53,8 @@ test.describe("quest", () => {
 
   test("levels are the same every time, closed, connected, and grow harder", async ({ page }) => {
     await page.goto("demo/");
-    await page.waitForFunction(() => "__cub3d" in globalThis);
-    const levels = await page.evaluate(() => Array.from({ length: 15 }, (_, i) => (globalThis as any).__cub3d.quest.generate(i + 1)));
+    await page.waitForFunction(() => "__raycaster" in globalThis);
+    const levels = await page.evaluate(() => Array.from({ length: 15 }, (_, i) => (globalThis as any).__raycaster.quest.generate(i + 1)));
     expect(await run(page, "generate", 4)).toEqual(levels[3]);
     let prev = levels[0];
     for (const l of levels) {

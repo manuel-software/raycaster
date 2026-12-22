@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 static int	cell_color(char c)
 {

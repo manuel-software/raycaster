@@ -111,7 +111,7 @@ export function start(ui: Ui): void {
   }
 
   const seconds = (ms: number) => (ms / 1000).toFixed(1);
-  const bestKey = () => `cub3d-best-${mapName}`;
+  const bestKey = () => `raycaster-best-${mapName}`;
   function status(): void {
     const el = ui.status;
     if (quest) {
@@ -500,7 +500,7 @@ export function start(ui: Ui): void {
   requestAnimationFrame(loop);
 
   // For tests: expose a tiny read-only probe.
-  (globalThis as Record<string, unknown>).__cub3d = {
+  (globalThis as Record<string, unknown>).__raycaster = {
     get map() { return mapName; },
     get player() { return { ...player }; },
     get orbs() { return { left: orbs.length, total, done: finishedIn > 0 }; },

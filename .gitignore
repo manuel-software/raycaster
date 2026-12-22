@@ -35,7 +35,7 @@
 *.i*86
 *.x86_64
 *.hex
-cub3D
+raycaster
 
 # Debug files
 *.dSYM/
@@ -60,5 +60,5 @@ obj/
 site/
 .venv/
 .serve/
-cub3D_bonus
+raycaster_bonus
 obj_bonus/

@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 t_image	*wall_create(t_app *self, char *path)
 {

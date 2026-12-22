@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 static t_bool	has_colors_and_walls(t_parser *parser)
 {

@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 int	file_open(char *filename, t_app *self, int (*file_read)(int, t_app*))
 {
@@ -47,7 +47,7 @@ void	print_error(char *input, char *msg)
 void	usage(void)
 {
 	ft_putendl_fd(NULL, STDERR_FILENO);
-	ft_putendl_fd("Usage: ./cub3D <map>", STDERR_FILENO);
+	ft_putendl_fd("Usage: ./raycaster <map>", STDERR_FILENO);
 	ft_putendl_fd(NULL, STDERR_FILENO);
 	ft_putendl_fd("   - map		Path to *.cub file", STDERR_FILENO);
 	ft_putendl_fd(NULL, STDERR_FILENO);
