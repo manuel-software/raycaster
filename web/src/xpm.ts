@@ -1,4 +1,4 @@
-// Minimal XPM reader for the textures cub3D ships: returns RGBA pixels as
+// Minimal XPM reader for the textures the raycaster ships: returns RGBA pixels as
 // 0xAABBGGRR words (little-endian ImageData order).
 
 export interface Texture { w: number; h: number; px: Uint32Array }

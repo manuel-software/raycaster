@@ -1,15 +1,3 @@
-# **************************************************************************** #
-#                                                                              #
-#                                                         :::      ::::::::    #
-#    Makefile                                           :+:      :+:    :+:    #
-#                                                     +:+ +:+         +:+      #
-#    By: msousa <mlrcbsousa@gmail.com>              +#+  +:+       +#+         #
-#                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2021/10/29 15:00:20 by msousa            #+#    #+#              #
-#    Updated: 2022/05/12 02:19:45 by msousa           ###   ########.fr        #
-#                                                                              #
-# **************************************************************************** #
-
 # gnu17: GCC 15+ defaults to C23, where MiniLibX's `int (*)()` hook type
 # means "no arguments" and rejects our callbacks.
 CFLAGS	= -Wall -Wextra -Werror -O3 -std=gnu17
@@ -98,7 +86,7 @@ help:
 					@echo "make web         build the browser demo into web/dist/ (needs Node)"
 					@echo "make docs        build the docs site (Fumadocs) + demo into site/"
 					@echo "make e2e         Playwright tests against the built site/"
-					@echo "make docs-serve  preview the docs site at http://localhost:3000/cub3d/"
+					@echo "make docs-serve  preview the docs site at http://localhost:3000/raycaster/"
 					@echo "make libft-sync V=x  vendor libft release x (never edit libft/ by hand)"
 					@echo "make clean | fclean | re"
 
@@ -107,9 +95,6 @@ libft-sync:
 
 run:			${NAME}
 					./${NAME} ${MAP}
-
-style:
-					-norminette $$( find src include libft/src libft/include -type f \( -name "*.c" -or -name "*.h" \) )
 
 test:			${NAME}
 					./test/main.sh ./${NAME}
@@ -163,5 +148,5 @@ debug:		CFLAGS += -g -fsanitize=address
 debug:		clean
 debug:		all
 
-.PHONY : 	all clean fclean re bonus run-bonus test-bonus help run style test screenshot docs \
+.PHONY : 	all clean fclean re bonus run-bonus test-bonus help run test screenshot docs \
 					docs-serve check debug docker docker-shots screenshots web e2e libft-sync

@@ -4,13 +4,13 @@ description: A first-person raycasting engine written from scratch in C with Min
 ---
 
 <Hero
-  label="cub3d"
+  label="raycaster"
   title={<>A 3D maze<br />from 1,200 rays.</>}
   lead="A first-person raycasting engine written from scratch in C, in the style of early-90s shooters. No OpenGL and no game engine: every pixel of every frame comes from casting one ray per screen column through a 2D grid."
   image="assets/demo.gif"
   imageAlt="Walking through the example map"
   demo="demo/"
-  github="https://github.com/mlrcbsousa/cub3d"
+  github="https://github.com/mlrcbsousa/raycaster"
 />
 
 <Spec items={[["language", "C"], ["graphics", "MiniLibX (X11)"], ["window", "1200 × 800, 60° FOV"], ["browser port", "TypeScript"]]} />
@@ -21,7 +21,7 @@ description: A first-person raycasting engine written from scratch in C with Min
 <Tab value="Docker">
 
 ```bash
-git clone https://github.com/mlrcbsousa/cub3d.git && cd cub3d
+git clone https://github.com/mlrcbsousa/raycaster.git && cd raycaster
 make docker        # build and run the tests in the MiniLibX image
 make docker-shots  # render docs/assets/screenshot.png and demo.gif headless
 ```
@@ -31,7 +31,7 @@ make docker-shots  # render docs/assets/screenshot.png and demo.gif headless
 
 ```bash
 sudo apt-get install -y gcc make git libx11-dev libxext-dev libbsd-dev
-git clone https://github.com/mlrcbsousa/cub3d.git && cd cub3d
+git clone https://github.com/mlrcbsousa/raycaster.git && cd raycaster
 make run
 ```
 
@@ -40,7 +40,7 @@ make run
 
 ```bash
 # MiniLibX must be installed (for example a copy in /usr/local/lib)
-git clone https://github.com/mlrcbsousa/cub3d.git && cd cub3d
+git clone https://github.com/mlrcbsousa/raycaster.git && cd raycaster
 make run
 ```
 

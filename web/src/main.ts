@@ -356,15 +356,15 @@ export function start(ui: Ui): void {
   const capture = createCaptureShare({
     canvas,
     render: () => draw(),
-    name: () => (quest ? `cub3d-quest-${quest.level}` : `cub3d-${slug(mapName)}`),
+    name: () => (quest ? `raycaster-quest-${quest.level}` : `raycaster-${slug(mapName)}`),
     share: () => {
-      if (quest) return { title: "cub3D quest", text: quest.share(), url: `${location.origin}${location.pathname}#quest=${quest.level}` };
+      if (quest) return { title: "Raycaster quest", text: quest.share(), url: `${location.origin}${location.pathname}#quest=${quest.level}` };
       const v = `x=${Math.round(player.x)}&y=${Math.round(player.y)}&a=${player.angle.toFixed(3)}`;
       const url = `${location.origin}${location.pathname}#map=${encodeURIComponent(mapName)}&${v}`;
       const text = finishedIn
         ? `I collected all ${total} orbs in ${seconds(finishedIn)} s. Beat that:`
         : `Walking ${slug(mapName)} in a raycaster built from scratch`;
-      return { title: "cub3D in the browser", text, url };
+      return { title: "Raycaster in the browser", text, url };
     },
     onRecordingChange: (on) => { recBtn.setAttribute("aria-pressed", String(on)); recBtn.textContent = on ? "Stop" : "Record"; },
   });

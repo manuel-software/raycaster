@@ -464,8 +464,8 @@ export class Quest {
   }
 
   share(): string {
-    if (this.phase === "won") return `I cleared level ${this.level} of the cub3D quest in ${this.time.toFixed(1)} s. Your turn:`;
-    return `I'm on level ${this.level} of the cub3D quest. Open every door, reach the exit:`;
+    if (this.phase === "won") return `I cleared level ${this.level} of the Raycaster quest in ${this.time.toFixed(1)} s. Your turn:`;
+    return `I'm on level ${this.level} of the Raycaster quest. Open every door, reach the exit:`;
   }
 
   hpFrac(): number { return this.inv.hp / MAX_HP; }

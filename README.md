@@ -1,17 +1,17 @@
-<h1 align="center">cub3D</h1>
+<h1 align="center">Raycaster</h1>
 
 <p align="center">
   A first-person raycasting engine written from scratch in C with MiniLibX.<br>
-  <a href="https://mlrcbsousa.github.io/cub3d/demo/"><b>Play in the browser</b></a> ·
-  <a href="https://mlrcbsousa.github.io/cub3d/demo/#quest=1"><b>Play the quest</b></a> ·
-  <a href="https://mlrcbsousa.github.io/cub3d/"><b>Docs site</b></a> ·
-  <a href="https://mlrcbsousa.github.io/cub3d/usage/">Usage</a> ·
-  <a href="https://mlrcbsousa.github.io/cub3d/architecture/">Architecture</a>
+  <a href="https://mlrcbsousa.github.io/raycaster/demo/"><b>Play in the browser</b></a> ·
+  <a href="https://mlrcbsousa.github.io/raycaster/demo/#quest=1"><b>Play the quest</b></a> ·
+  <a href="https://mlrcbsousa.github.io/raycaster/"><b>Docs site</b></a> ·
+  <a href="https://mlrcbsousa.github.io/raycaster/usage/">Usage</a> ·
+  <a href="https://mlrcbsousa.github.io/raycaster/architecture/">Architecture</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/mlrcbsousa/cub3d/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mlrcbsousa/cub3d/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/mlrcbsousa/cub3d/actions/workflows/pages.yml"><img alt="Docs" src="https://github.com/mlrcbsousa/cub3d/actions/workflows/pages.yml/badge.svg"></a>
+  <a href="https://github.com/mlrcbsousa/raycaster/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mlrcbsousa/raycaster/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/mlrcbsousa/raycaster/actions/workflows/pages.yml"><img alt="Docs" src="https://github.com/mlrcbsousa/raycaster/actions/workflows/pages.yml/badge.svg"></a>
   <img alt="C" src="https://img.shields.io/badge/language-C-555">
 </p>
 
@@ -24,7 +24,7 @@
 ```bash
 # Linux (Debian/Ubuntu)
 sudo apt-get install -y gcc make git libx11-dev libxext-dev libbsd-dev
-git clone https://github.com/mlrcbsousa/cub3d.git && cd cub3d
+git clone https://github.com/mlrcbsousa/raycaster.git && cd raycaster
 make run
 ```
 
@@ -82,7 +82,7 @@ Full rules and every error message are in the [usage guide](docs/usage.md).
 
 ## How it works
 
-For each of the 1,200 screen columns, cub3D casts a ray from the player, finds the nearest
+For each of the 1,200 screen columns, the engine casts a ray from the player, finds the nearest
 wall by stepping across horizontal and vertical grid lines, corrects the distance for
 fish-eye, and draws a textured wall slice whose height shrinks with distance. The
 [architecture page](docs/architecture.md) walks through the flow and every source file.
@@ -92,7 +92,7 @@ fish-eye, and draws a textured wall slice whose height shrinks with distance. Th
 ```text
 src/        engine: parsing, raycasting, drawing, input
 include/    headers (cub3d.h, ft_mlx.h key codes, point/vector)
-libft/      shared C library (mlrcbsousa/libft), pinned in libft.lock
+libft/      shared C library ([c-stdlib](https://github.com/mlrcbsousa/c-stdlib)), pinned in libft.lock
 assets/     maps (.cub, incl. invalid_* test fixtures) and XPM textures
 test/       validation test runner
 scripts/    headless screenshots + demo GIF (mlx-shot)
@@ -107,3 +107,7 @@ website/    docs site (Fumadocs, manuel.software design system)
 - [MiniLibX docs](https://harm-smits.github.io/42docs/libs/minilibx.html)
 
 A personal learning project by [msousa](https://github.com/mlrcbsousa) and [josantos](https://github.com/J0Santos).
+
+## AI usage
+
+An AI assistant helped with the docs, the tests, the browser demo and the explanations in this repo.
