@@ -1,5 +1,5 @@
-#ifndef CUB3D_H
-# define CUB3D_H
+#ifndef RAYCASTER_H
+# define RAYCASTER_H
 
 # include <errno.h>
 # include <stdio.h>

@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 t_vector	vector(double angle, double size)
 {

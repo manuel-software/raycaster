@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 static double	get_ray_length_to_horizontal(t_app *self, t_ray ray)
 {

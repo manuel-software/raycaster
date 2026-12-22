@@ -69,7 +69,7 @@ export function plan(level: number, inv?: Inventory): Plan {
 }
 
 export function buildLevel(p: Plan): Dungeon {
-  return generate({ seed: seedOf(`cub3d-quest-${p.level}`), width: p.width, height: p.height, rooms: p.rooms, doorChance: p.doorChance, place: p.place });
+  return generate({ seed: seedOf(`raycaster-quest-${p.level}`), width: p.width, height: p.height, rooms: p.rooms, doorChance: p.doorChance, place: p.place });
 }
 
 // Each level gets its own sky and floor.
@@ -78,7 +78,7 @@ const THEMES: [number, number][] = [
   [0x3a1f3d, 0x2e2a2a], [0xbfd7e0, 0x7c8b8f], [0x120f1f, 0x3b2f52],
 ];
 
-const SAVE_KEY = "cub3d-quest";
+const SAVE_KEY = "raycaster-quest";
 export interface Save { unlocked: number; best: Record<string, number>; deepest: number }
 export function loadSave(): Save {
   try {

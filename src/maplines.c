@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 int	maplines_size(t_line *mapline)
 {

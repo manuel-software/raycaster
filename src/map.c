@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 static int	get_map_width(t_line *mapline)
 {

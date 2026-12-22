@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 int	close_app(t_app *self)
 {

@@ -42,7 +42,7 @@ flowchart LR
     FB --> L["draw_line(): ceiling,<br/>textured wall, floor"]
 ```
 
-Key numbers (from `include/cub3d.h`):
+Key numbers (from `include/raycaster.h`):
 
 | Constant | Value | Meaning |
 |----------|-------|---------|
@@ -72,7 +72,7 @@ wall slice.
 | Math | `point.c`, `vector.c` | Small 2D point/vector helpers |
 | Debug | `test.c`, `helpers.c` | `print_*` dumps for development; error and usage output |
 
-Headers live in `include/` (`cub3d.h` for the app, `ft_mlx.h` for key codes per platform,
+Headers live in `include/` (`raycaster.h` for the app, `ft_mlx.h` for key codes per platform,
 `ft_point.h`, `ft_vector.h`). `libft/` is a vendored copy of [c-stdlib](https://github.com/mlrcbsousa/c-stdlib) 2 (pinned in `libft.lock`), built as a
 static archive.
 

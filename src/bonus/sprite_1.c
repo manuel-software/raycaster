@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 static void	sprite_column(t_app *self, int col, int tx, t_point box)
 {

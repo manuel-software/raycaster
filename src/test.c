@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 void	print_parser(t_parser *parser)
 {

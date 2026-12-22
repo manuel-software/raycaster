@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 // length to wall
 double	point_distance(t_point p, t_point q, double a)

@@ -15,10 +15,10 @@ SRC			= src/main.c src/draw.c src/hooks.c src/helpers.c src/test.c \
 					src/draw_1.c src/bonus/bonus.c src/bonus/door.c \
 					src/bonus/minimap.c src/bonus/sprite.c src/bonus/sprite_1.c
 OBJ_BONUS	= ${SRC:%.c=obj_bonus/%.o}
-NAME_BONUS	= cub3D_bonus
+NAME_BONUS	= raycaster_bonus
 BONUS_MAP	?= assets/maps/bonus.cub
 
-NAME		= cub3D
+NAME		= raycaster
 MAP			?= assets/maps/example.cub
 
 # MiniLibX for Linux is fetched on the first build, at a pinned commit, so a

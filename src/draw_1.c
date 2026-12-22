@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 static void	put_pixel_ceiling(int i, int *j, int wall_offset, t_app *self)
 {

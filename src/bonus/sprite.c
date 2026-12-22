@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 static t_bool	add_sprite(t_app *self, int i, int j)
 {

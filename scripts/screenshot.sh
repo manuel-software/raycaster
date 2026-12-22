@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Render a map headless (Xvfb) and save a PNG, or a short walk-through GIF.
-# Usage: scripts/screenshot.sh <cub3D> <map.cub> <out.png|out.gif>
+# Usage: scripts/screenshot.sh <raycaster> <map.cub> <out.png|out.gif>
 # Needs: Xvfb, ImageMagick (import). GIF also needs xdotool and ffmpeg.
 set -euo pipefail
 BIN="$1"; MAP="$2"; OUT="$3"
@@ -22,7 +22,7 @@ kill -0 "$GAME"   # fail loudly if the game crashed on start
 mkdir -p "$(dirname "$OUT")"
 case "$OUT" in
 	*.gif)
-		WIN=$(xdotool search --sync --name 'cub3d')
+		WIN=$(xdotool search --sync --name 'raycaster')
 		# A short scripted walk: forward, look around, strafe, back.
 		KEYS="w w w w w w w w Right Right Right Right Right Right Left Left Left Left \
 Left Left Left Left Left Left Left Left a a a a d d d d d d d d s s s s s s"

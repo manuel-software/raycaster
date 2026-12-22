@@ -28,7 +28,7 @@ git clone https://github.com/mlrcbsousa/raycaster.git && cd raycaster
 make run
 ```
 
-That's it. `make run` fetches MiniLibX on first use, builds `./cub3D` and opens the example
+That's it. `make run` fetches MiniLibX on first use, builds `./raycaster` and opens the example
 map. On macOS, install MiniLibX first, then `make run`.
 
 | Key | Action |
@@ -52,10 +52,10 @@ Pick another map with `make run MAP=assets/maps/obvious_walls.cub`.
 
 | Command | What it does |
 |---------|--------------|
-| `make` | Build `./cub3D` |
+| `make` | Build `./raycaster` |
 | `make run [MAP=…]` | Build and play a map |
 | `make test` | Run the map validation tests (no display needed) |
-| `make bonus` / `make run-bonus` | Build or play `./cub3D_bonus` |
+| `make bonus` / `make run-bonus` | Build or play `./raycaster_bonus` |
 | `make test-bonus` | Bonus map checks and headless pixel tests |
 | `make screenshots` | Render `docs/assets/screenshot.png` and `demo.gif` headless (needs `mlx-shot`) |
 | `make docker` / `make docker-shots` | Build and test, or render the images, inside `ghcr.io/mlrcbsousa/minilibx` (needs only Docker) |
@@ -91,7 +91,7 @@ fish-eye, and draws a textured wall slice whose height shrinks with distance. Th
 
 ```text
 src/        engine: parsing, raycasting, drawing, input
-include/    headers (cub3d.h, ft_mlx.h key codes, point/vector)
+include/    headers (raycaster.h, ft_mlx.h key codes, point/vector)
 libft/      shared C library ([c-stdlib](https://github.com/mlrcbsousa/c-stdlib)), pinned in libft.lock
 assets/     maps (.cub, incl. invalid_* test fixtures) and XPM textures
 test/       validation test runner

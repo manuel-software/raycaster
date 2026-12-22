@@ -27,12 +27,12 @@ Expects MiniLibX to be installed where the linker finds `-lmlx`.
 </Tab>
 </Tabs>
 
-`make run` builds `./cub3D` and opens the example map. To pick a map:
+`make run` builds `./raycaster` and opens the example map. To pick a map:
 
 ```bash
 make run MAP=assets/maps/obvious_walls.cub
 # or, once built
-./cub3D assets/maps/cube.cub
+./raycaster assets/maps/cube.cub
 ```
 
 The window is **1200 × 800** with a **60°** field of view.
@@ -81,7 +81,7 @@ C 135,206,235
 | `C`  | `R,G,B` (0–255) | Ceiling color |
 
 All six are required, each exactly once, in any order. Blank lines between them are fine.
-Texture paths are relative to the directory you run `cub3D` from (the repo root).
+Texture paths are relative to the directory you run `raycaster` from (the repo root).
 
 ### Map
 

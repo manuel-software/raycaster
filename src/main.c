@@ -1,4 +1,4 @@
-#include "cub3d.h"
+#include "raycaster.h"
 
 int	main(int argc, char *argv[])
 {
@@ -13,7 +13,7 @@ int	main(int argc, char *argv[])
 	self.mlx = mlx_init();
 	if (!self.mlx)
 		settings_exit(&self, "cannot open display (is DISPLAY set?)");
-	self.mlx_window = mlx_new_window(self.mlx, WIDTH, HEIGHT, "cub3D");
+	self.mlx_window = mlx_new_window(self.mlx, WIDTH, HEIGHT, "raycaster");
 	if (!self.mlx_window)
 		settings_exit(&self, "cannot create window");
 	set_image(&self);
