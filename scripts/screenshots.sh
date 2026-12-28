@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Render the images used by the README and docs, headless, with mlx-shot.
-# mlx-shot ships in ghcr.io/mlrcbsousa/minilibx; elsewhere run `make docker-shots`.
+# mlx-shot ships in ghcr.io/manuel-software/minilibx; elsewhere run `make docker-shots`.
 # Usage: scripts/screenshots.sh ./raycaster assets/maps/example.cub docs/assets
 set -euo pipefail
 BIN="$1"

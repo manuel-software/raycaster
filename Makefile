@@ -24,11 +24,11 @@ MAP			?= assets/maps/example.cub
 # MiniLibX for Linux is fetched on the first build, at a pinned commit, so a
 # fresh clone builds with a single `make`. Point MLX_DIR at a prebuilt copy to
 # skip the fetch, e.g. `make MLX_DIR=/opt/minilibx-linux` in the
-# ghcr.io/mlrcbsousa/minilibx image.
+# ghcr.io/manuel-software/minilibx image.
 MLX_DIR	?= mlx
 MLX_REPO	= https://github.com/42Paris/minilibx-linux.git
 MLX_REF	= f07d00f07c5c652223f505b526f84dab73cf2598
-IMAGE		= ghcr.io/mlrcbsousa/minilibx:latest
+IMAGE		= ghcr.io/manuel-software/minilibx:latest
 
 ifeq (${UNAME}, Linux)
 MLX_LIB	= ${MLX_DIR}/libmlx.a
