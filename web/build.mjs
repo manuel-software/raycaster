@@ -3,6 +3,7 @@
 // 2. type-check, 3. bundle with esbuild, 4. inline the bundle into the page.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { build } from "esbuild";
 
 const read = (dir, keep) => Object.fromEntries(
@@ -29,8 +30,11 @@ const siteUrl = (process.env.SITE_URL ?? "https://mlrcbsousa.github.io/raycaster
 execFileSync("npx", ["tsc", "--noEmit"], { stdio: "inherit" });
 mkdirSync("dist", { recursive: true });
 const out = await build({ entryPoints: ["src/boot.ts"], bundle: true, format: "iife", minify: true, write: false, target: "es2022" });
+// Brand variables and fonts from @manuel-software/tokens, inlined before the page's own styles.
+const demoCss = readFileSync(createRequire(import.meta.url).resolve("@manuel-software/tokens/demo.css"), "utf8");
 const js = out.outputFiles[0].text.replace(/<\/script/g, "<\\/script");
 const html = readFileSync("index.template.html", "utf8")
+  .replace("/*DEMO_CSS*/", () => demoCss)
   .replace("/*BUNDLE*/", () => js)
   .replaceAll("__VERSION__", version)
   .replace("__SHA__", sha)

@@ -97,10 +97,10 @@ const CSS = `
 .ccs-sheet[hidden]{display:none}
 .ccs-sheet img,.ccs-sheet video{max-width:100%;max-height:45dvh;object-fit:contain;align-self:center;border-radius:6px}
 .ccs-row{display:flex;flex-wrap:wrap;gap:8px}
-.ccs-row a,.ccs-row button{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-radius:8px;
+.ccs-row a,.ccs-row button{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-radius:var(--ccs-radius,8px);
  border:1px solid var(--ccs-line,#2a2f3a);background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer}
-.ccs-row .ccs-primary{background:var(--ccs-accent,#2f6bff);border-color:transparent;color:#fff}
-@media (min-width:720px){.ccs-sheet{left:auto;right:16px;bottom:16px;width:420px;border:1px solid var(--ccs-line,#2a2f3a);border-radius:12px}}
+.ccs-row .ccs-primary{background:var(--ccs-accent,#2f6bff);border-color:transparent;color:var(--ccs-accent-fg,#fff)}
+@media (min-width:720px){.ccs-sheet{left:auto;right:16px;bottom:16px;width:420px;border:1px solid var(--ccs-line,#2a2f3a);border-radius:var(--ccs-radius,12px)}}
 `;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> & Record<string, unknown> = {}): HTMLElementTagNameMap[K] {
