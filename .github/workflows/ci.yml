@@ -14,8 +14,8 @@ jobs:
     name: Build and test
     runs-on: ubuntu-latest
     # MiniLibX, X11 headers, Xvfb and ImageMagick come prebuilt.
-    # Source: github.com/mlrcbsousa/42-pipeline/tree/main/docker/minilibx
-    container: ghcr.io/mlrcbsousa/minilibx:latest
+    # Source: github.com/manuel-software/packages/tree/main/docker/minilibx
+    container: ghcr.io/manuel-software/minilibx:latest
     env:
       MLX_DIR: /opt/minilibx-linux
     steps:

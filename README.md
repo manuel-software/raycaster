@@ -58,7 +58,7 @@ Pick another map with `make run MAP=assets/maps/obvious_walls.cub`.
 | `make bonus` / `make run-bonus` | Build or play `./raycaster_bonus` |
 | `make test-bonus` | Bonus map checks and headless pixel tests |
 | `make screenshots` | Render `docs/assets/screenshot.png` and `demo.gif` headless (needs `mlx-shot`) |
-| `make docker` / `make docker-shots` | Build and test, or render the images, inside `ghcr.io/mlrcbsousa/minilibx` (needs only Docker) |
+| `make docker` / `make docker-shots` | Build and test, or render the images, inside `ghcr.io/manuel-software/minilibx` (needs only Docker) |
 | `make docs-serve` | Preview the docs site locally |
 | `make help` | List everything |
 

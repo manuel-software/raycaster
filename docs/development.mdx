@@ -13,7 +13,7 @@ Run `make help` for this list.
 | `make run [MAP=…]` | Build, then play `MAP` (default `assets/maps/example.cub`) |
 | `make test` | Run the validation tests (no display needed) |
 | `make screenshots [MAP=…]` | Render `docs/assets/screenshot.png` and `demo.gif` headless with `mlx-shot` |
-| `make docker` / `make docker-shots` | Build and test, or render the images, inside `ghcr.io/mlrcbsousa/minilibx` |
+| `make docker` / `make docker-shots` | Build and test, or render the images, inside `ghcr.io/manuel-software/minilibx` |
 | `make docs` / `make docs-serve` | Build / live-preview this site |
 | `make libft-sync V=x.y.z` | Update the vendored [c-stdlib](https://github.com/mlrcbsousa/c-stdlib), pinned in `libft.lock`; never edit `libft/` by hand |
 | `make debug` | Rebuild with `-g -fsanitize=address -DDEBUG_MODE` |
@@ -41,7 +41,7 @@ automatically.
 ## Screenshots and the demo GIF
 
 `scripts/screenshots.sh` runs the real binary on a virtual X server with
-[`mlx-shot`](https://github.com/mlrcbsousa/42-pipeline/tree/main/docker/minilibx),
+[`mlx-shot`](https://github.com/manuel-software/packages/tree/main/docker/minilibx),
 saves `screenshot.png`, then sends a scripted walk (keys) and records `demo.gif`.
 The tools ship in the MiniLibX image, so with only Docker installed:
 
