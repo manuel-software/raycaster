@@ -1,0 +1,24 @@
+[
+  {
+    "out": "../docs/assets/og.jpg",
+    "path": "raycaster",
+    "title": [
+      "A 3D maze",
+      "from 1,200 rays."
+    ],
+    "meta": "C · MiniLibX · raycasting",
+    "image": "../docs/assets/screenshot.png",
+    "position": "60% center"
+  },
+  {
+    "out": "../docs/assets/og-demo.jpg",
+    "path": "raycaster/demo",
+    "title": [
+      "Fight through",
+      "endless mazes."
+    ],
+    "meta": "Generated levels · enemies · phones",
+    "image": "../docs/assets/web-quest-clean.png",
+    "position": "35% 60%"
+  }
+]
